@@ -1,0 +1,6 @@
+{
+  "model": "resnet50",
+  "best_val_acc": 96.84908789386401,
+  "test_acc": 97.22222222222223,
+  "training_time_min": 17.55025983651479
+}

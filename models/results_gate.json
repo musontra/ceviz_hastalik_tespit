@@ -1,0 +1,12 @@
+{
+  "model": "efficientnet_b0_gate",
+  "classes": [
+    "not_walnut_leaf",
+    "walnut_leaf"
+  ],
+  "best_val_acc": 99.91789819376027,
+  "test_acc": 99.91789819376027,
+  "training_time_min": 14.777126336097718,
+  "num_positive": 4022,
+  "num_negative": 4100
+}

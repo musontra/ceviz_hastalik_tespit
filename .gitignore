@@ -1,0 +1,50 @@
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Ortam ve gizli dosyalar
+.env
+.env.*
+
+# Veri seti (çok büyük — yerel olarak tutulur)
+data/
+
+# Log dosyaları
+*.log
+server.log
+train_gate.log
+
+# Flutter / mobil derleme çıktıları
+walnut_app/build/
+walnut_app/.dart_tool/
+walnut_app/.flutter-plugins-dependencies
+walnut_app/.pub-cache/
+walnut_app/.pub/
+
+# APK (release için ayrı dağıtılabilir)
+*.apk
+
+# IDE ve araçlar
+.idea/
+.claude/
+*.iml
+.vscode/
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Jupyter
+.ipynb_checkpoints/
+
+# İç içe git deposu (backend ayrı repo olarak da mevcut)
+backend/.git/

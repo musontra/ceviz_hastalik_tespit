@@ -1,0 +1,535 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
+import 'package:image_picker/image_picker.dart';
+
+void main() {
+  runApp(const WalnutApp());
+}
+
+// ─── API URL ─────────────────────────────────────────────────────────────────
+const String API_URL = "https://walnut-disease-api.onrender.com/predict";
+
+// ─── TEMA ────────────────────────────────────────────────────────────────────
+class WalnutApp extends StatelessWidget {
+  const WalnutApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Ceviz Hastalık Tespiti',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF4CAF50),
+          brightness: Brightness.light,
+        ),
+        useMaterial3: true,
+        fontFamily: 'Roboto',
+      ),
+      home: const HomePage(),
+    );
+  }
+}
+
+// ─── ANA SAYFA ───────────────────────────────────────────────────────────────
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  File? _selectedImage;
+  bool _isLoading = false;
+  Map<String, dynamic>? _result;
+  String? _errorMessage;
+
+  final ImagePicker _picker = ImagePicker();
+
+  // Kameradan fotoğraf çek
+  Future<void> _pickFromCamera() async {
+    final XFile? photo = await _picker.pickImage(
+      source: ImageSource.camera,
+      imageQuality: 85,
+      maxWidth: 1024,
+      maxHeight: 1024,
+    );
+    if (photo != null) {
+      setState(() {
+        _selectedImage = File(photo.path);
+        _result = null;
+        _errorMessage = null;
+      });
+    }
+  }
+
+  // Galeriden fotoğraf seç
+  Future<void> _pickFromGallery() async {
+    final XFile? photo = await _picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+      maxWidth: 1024,
+      maxHeight: 1024,
+    );
+    if (photo != null) {
+      setState(() {
+        _selectedImage = File(photo.path);
+        _result = null;
+        _errorMessage = null;
+      });
+    }
+  }
+
+  // API'ye gönder ve tahmin al
+  Future<void> _analyze() async {
+    if (_selectedImage == null) return;
+
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+      _result = null;
+    });
+
+    try {
+      final request = http.MultipartRequest('POST', Uri.parse(API_URL));
+      request.files.add(
+        await http.MultipartFile.fromPath(
+          'file',
+          _selectedImage!.path,
+          contentType: MediaType('image', 'jpeg'),
+        ),
+      );
+
+      final response = await request.send().timeout(
+        const Duration(seconds: 120),
+      );
+      final responseBody = await response.stream.bytesToString();
+
+      if (response.statusCode == 200) {
+        setState(() {
+          _result = jsonDecode(responseBody);
+          _isLoading = false;
+        });
+      } else if (response.statusCode == 422) {
+        setState(() {
+          _errorMessage =
+              "Ceviz yaprağı tespit edilemedi. Lütfen net bir ceviz yaprağı fotoğrafı çekin.";
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _errorMessage = "Bir hata oluştu. Lütfen tekrar deneyin.";
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _errorMessage =
+            "Bağlantı kurulamadı. Sunucu uyanıyor olabilir; lütfen birkaç saniye "
+            "sonra tekrar deneyin veya internet bağlantınızı kontrol edin.";
+        _isLoading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F5F5),
+      appBar: AppBar(
+        title: const Text(
+          '🌿 Ceviz Hastalık Tespiti',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+        ),
+        backgroundColor: const Color(0xFF4CAF50),
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Görüntü kartı
+            _buildImageCard(),
+            const SizedBox(height: 16),
+
+            // Fotoğraf seçme butonları
+            Row(
+              children: [
+                Expanded(
+                  child: _buildActionButton(
+                    icon: Icons.camera_alt,
+                    label: 'Kamera',
+                    color: const Color(0xFF2196F3),
+                    onPressed: _pickFromCamera,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _buildActionButton(
+                    icon: Icons.photo_library,
+                    label: 'Galeri',
+                    color: const Color(0xFF9C27B0),
+                    onPressed: _pickFromGallery,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            // Analiz butonu
+            if (_selectedImage != null)
+              ElevatedButton.icon(
+                onPressed: _isLoading ? null : _analyze,
+                icon: _isLoading
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : const Icon(Icons.search),
+                label: Text(_isLoading ? 'Analiz ediliyor...' : 'Analiz Et'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF4CAF50),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  textStyle: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+
+            // Hata mesajı
+            if (_errorMessage != null) ...[
+              const SizedBox(height: 16),
+              _buildErrorCard(),
+            ],
+
+            // Sonuç kartı
+            if (_result != null) ...[
+              const SizedBox(height: 16),
+              _buildResultCard(),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildImageCard() {
+    return Container(
+      height: 260,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: _selectedImage != null
+            ? Image.file(_selectedImage!, fit: BoxFit.cover)
+            : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.eco, size: 72, color: Colors.green.shade200),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Ceviz yaprağı fotoğrafı seçin',
+                    style: TextStyle(color: Colors.grey.shade500, fontSize: 16),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+
+  Widget _buildActionButton({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onPressed,
+  }) {
+    return ElevatedButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon),
+      label: Text(label),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: color,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+
+  Widget _buildErrorCard() {
+    final bool isWarning = _errorMessage!.contains('tespit edilemedi');
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isWarning ? Colors.orange.shade50 : Colors.red.shade50,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isWarning ? Colors.orange.shade200 : Colors.red.shade200,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            isWarning ? Icons.warning_amber_rounded : Icons.error_outline,
+            color: isWarning ? Colors.orange.shade400 : Colors.red.shade400,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              _errorMessage!,
+              style: TextStyle(
+                color: isWarning ? Colors.orange.shade700 : Colors.red.shade700,
+                fontSize: 13,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResultCard() {
+    final result = _result!;
+    final bool isHealthy = result['disease_key'] == 'Walnut_Normal';
+    final double confidence = result['confidence'].toDouble();
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Başlık
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: isHealthy
+                  ? const Color(0xFF4CAF50)
+                  : const Color(0xFFE53935),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(16),
+                topRight: Radius.circular(16),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  isHealthy ? Icons.check_circle : Icons.warning_amber_rounded,
+                  color: Colors.white,
+                  size: 28,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        result['disease_name'],
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        'Güven: %$confidence',
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    result['severity'],
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  result['description'],
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF555555),
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                if ((result['symptoms'] as List).isNotEmpty) ...[
+                  _buildSectionTitle(
+                    Icons.info_outline,
+                    'Belirtiler',
+                    Colors.orange,
+                  ),
+                  const SizedBox(height: 8),
+                  ...(result['symptoms'] as List).map(
+                    (s) => _buildListItem(s, Colors.orange),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+
+                _buildSectionTitle(
+                  Icons.medical_services_outlined,
+                  'Tedavi Önerileri',
+                  const Color(0xFF4CAF50),
+                ),
+                const SizedBox(height: 8),
+                ...(result['treatment'] as List).map(
+                  (t) => _buildListItem(t, const Color(0xFF4CAF50)),
+                ),
+
+                const SizedBox(height: 16),
+
+                _buildSectionTitle(
+                  Icons.bar_chart,
+                  'Tüm Tahminler',
+                  Colors.blue,
+                ),
+                const SizedBox(height: 8),
+                ...(result['all_predictions'] as Map).entries.map(
+                  (e) => _buildPredictionBar(e.key, e.value.toDouble()),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(IconData icon, String title, Color color) {
+    return Row(
+      children: [
+        Icon(icon, color: color, size: 20),
+        const SizedBox(width: 8),
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildListItem(String text, Color color) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            margin: const EdgeInsets.only(top: 6),
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(fontSize: 13, color: Color(0xFF444444)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPredictionBar(String className, double value) {
+    final shortName = className.replaceAll('Walnut_', '').replaceAll('_', ' ');
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                shortName,
+                style: const TextStyle(fontSize: 12, color: Color(0xFF555555)),
+              ),
+              Text(
+                '%${value.toStringAsFixed(1)}',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: value / 100,
+              minHeight: 6,
+              backgroundColor: Colors.grey.shade200,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                value > 50 ? const Color(0xFF4CAF50) : Colors.grey.shade400,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

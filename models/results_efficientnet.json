@@ -1,0 +1,6 @@
+{
+  "model": "efficientnet",
+  "best_val_acc": 99.0049751243781,
+  "test_acc": 99.30555555555556,
+  "training_time_min": 17.0603160738945
+}
