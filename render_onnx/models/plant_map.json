@@ -1,0 +1,470 @@
+{
+ "Apple Brown_spot": {
+  "bitki": "Apple",
+  "bitki_tr": "elma",
+  "onek": "Apple",
+  "kosul": "Brown_spot",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Apple Normal": {
+  "bitki": "Apple",
+  "bitki_tr": "elma",
+  "onek": "Apple",
+  "kosul": "Normal",
+  "belirsiz": false,
+  "saglikli_sinif": true,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Apple black_spot": {
+  "bitki": "Apple",
+  "bitki_tr": "elma",
+  "onek": "Apple",
+  "kosul": "black_spot",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Apricot Normal": {
+  "bitki": "Apricot",
+  "bitki_tr": "kayısı",
+  "onek": "Apricot",
+  "kosul": "Normal",
+  "belirsiz": false,
+  "saglikli_sinif": true,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Apricot blight leaf disease": {
+  "bitki": "Apricot",
+  "bitki_tr": "kayısı",
+  "onek": "Apricot",
+  "kosul": "blight leaf disease",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Apricot shot_hole": {
+  "bitki": "Apricot",
+  "bitki_tr": "kayısı",
+  "onek": "Apricot",
+  "kosul": "shot_hole",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Bean Fungal_leaf disease": {
+  "bitki": "Bean",
+  "bitki_tr": "fasulye",
+  "onek": "Bean",
+  "kosul": "Fungal_leaf disease",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Bean Normal leaf": {
+  "bitki": "Bean",
+  "bitki_tr": "fasulye",
+  "onek": "Bean",
+  "kosul": "Normal leaf",
+  "belirsiz": false,
+  "saglikli_sinif": true,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Bean bean rust image": {
+  "bitki": "Bean",
+  "bitki_tr": "fasulye",
+  "onek": "Bean",
+  "kosul": "bean rust image",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Bean shot_hole": {
+  "bitki": "Bean",
+  "bitki_tr": "fasulye",
+  "onek": "Bean",
+  "kosul": "shot_hole",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Cherry Leaf Scorch": {
+  "bitki": "Cherry",
+  "bitki_tr": "kiraz",
+  "onek": "Cherry",
+  "kosul": "Leaf Scorch",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Cherry Normal leaf": {
+  "bitki": "Cherry",
+  "bitki_tr": "kiraz",
+  "onek": "Cherry",
+  "kosul": "Normal leaf",
+  "belirsiz": false,
+  "saglikli_sinif": true,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Cherry brown_spot": {
+  "bitki": "Cherry",
+  "bitki_tr": "kiraz",
+  "onek": "Cherry",
+  "kosul": "brown_spot",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Cherry purple leaf spot": {
+  "bitki": "Cherry",
+  "bitki_tr": "kiraz",
+  "onek": "Cherry",
+  "kosul": "purple leaf spot",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Cherry_shot hole disease": {
+  "bitki": "Cherry",
+  "bitki_tr": "kiraz",
+  "onek": "Cherry",
+  "kosul": "shot hole disease",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Corn Fungal leaf": {
+  "bitki": "Corn",
+  "bitki_tr": "mısır",
+  "onek": "Corn",
+  "kosul": "Fungal leaf",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Corn Normal leaf": {
+  "bitki": "Corn",
+  "bitki_tr": "mısır",
+  "onek": "Corn",
+  "kosul": "Normal leaf",
+  "belirsiz": false,
+  "saglikli_sinif": true,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Corn gray leaf spot": {
+  "bitki": "Corn",
+  "bitki_tr": "mısır",
+  "onek": "Corn",
+  "kosul": "gray leaf spot",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Corn holcus_ leaf spot": {
+  "bitki": "Corn",
+  "bitki_tr": "mısır",
+  "onek": "Corn",
+  "kosul": "holcus_ leaf spot",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Fig Blight_leaf disease": {
+  "bitki": "Fig",
+  "bitki_tr": "incir",
+  "onek": "Fig",
+  "kosul": "Blight_leaf disease",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Fig Brown spot": {
+  "bitki": "Fig",
+  "bitki_tr": "incir",
+  "onek": "Fig",
+  "kosul": "Brown spot",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Fig normal leaf": {
+  "bitki": "Fig",
+  "bitki_tr": "incir",
+  "onek": "Fig",
+  "kosul": "normal leaf",
+  "belirsiz": false,
+  "saglikli_sinif": true,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Fig_rust leaf": {
+  "bitki": "Fig",
+  "bitki_tr": "incir",
+  "onek": "Fig",
+  "kosul": "rust leaf",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Grape Anthracnose leaf": {
+  "bitki": "Grape",
+  "bitki_tr": "üzüm",
+  "onek": "Grape",
+  "kosul": "Anthracnose leaf",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Grape Brown spot leaf": {
+  "bitki": "Grape",
+  "bitki_tr": "üzüm",
+  "onek": "Grape",
+  "kosul": "Brown spot leaf",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Grape Downy mildew leaf": {
+  "bitki": "Grape",
+  "bitki_tr": "üzüm",
+  "onek": "Grape",
+  "kosul": "Downy mildew leaf",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Grape Mites_leaf disease": {
+  "bitki": "Grape",
+  "bitki_tr": "üzüm",
+  "onek": "Grape",
+  "kosul": "Mites_leaf disease",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Grape Normal_leaf": {
+  "bitki": "Grape",
+  "bitki_tr": "üzüm",
+  "onek": "Grape",
+  "kosul": "Normal_leaf",
+  "belirsiz": false,
+  "saglikli_sinif": true,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Grape Powdery_mildew leaf": {
+  "bitki": "Grape",
+  "bitki_tr": "üzüm",
+  "onek": "Grape",
+  "kosul": "Powdery_mildew leaf",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Grape shot hole leaf disease": {
+  "bitki": "Grape",
+  "bitki_tr": "üzüm",
+  "onek": "Grape",
+  "kosul": "shot hole leaf disease",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Lokat Normal leaf": {
+  "bitki": "Loquat",
+  "bitki_tr": "yenidünya",
+  "onek": "Lokat",
+  "kosul": "Normal leaf",
+  "belirsiz": false,
+  "saglikli_sinif": true,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Pear Black spot _ leaf disease": {
+  "bitki": "Pear",
+  "bitki_tr": "armut",
+  "onek": "Pear",
+  "kosul": "Black spot _ leaf disease",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Pear Normal _leaf": {
+  "bitki": "Pear",
+  "bitki_tr": "armut",
+  "onek": "Pear",
+  "kosul": "Normal _leaf",
+  "belirsiz": false,
+  "saglikli_sinif": true,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Pear fire blight": {
+  "bitki": "Pear",
+  "bitki_tr": "armut",
+  "onek": "Pear",
+  "kosul": "fire blight",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Walnut Anthracnose_leaf disease": {
+  "bitki": "Walnut",
+  "bitki_tr": "ceviz",
+  "onek": "Walnut",
+  "kosul": "Anthracnose_leaf disease",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Walnut Blotch_leaf disease": {
+  "bitki": "Walnut",
+  "bitki_tr": "ceviz",
+  "onek": "Walnut",
+  "kosul": "Blotch_leaf disease",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Walnut Normal_leaf": {
+  "bitki": "Walnut",
+  "bitki_tr": "ceviz",
+  "onek": "Walnut",
+  "kosul": "Normal_leaf",
+  "belirsiz": false,
+  "saglikli_sinif": true,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Walnut Shot_hole": {
+  "bitki": "Walnut",
+  "bitki_tr": "ceviz",
+  "onek": "Walnut",
+  "kosul": "Shot_hole",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "Walnut leaf gall mite": {
+  "bitki": "Walnut",
+  "bitki_tr": "ceviz",
+  "onek": "Walnut",
+  "kosul": "leaf gall mite",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "lokat Leaf_spot": {
+  "bitki": "Loquat",
+  "bitki_tr": "yenidünya",
+  "onek": "lokat",
+  "kosul": "Leaf_spot",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "persimmons Brown_spot": {
+  "bitki": "Persimmon",
+  "bitki_tr": "hurma",
+  "onek": "persimmons",
+  "kosul": "Brown_spot",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": true
+ },
+ "tomato Fusarium Wilt": {
+  "bitki": "Tomato",
+  "bitki_tr": "domates",
+  "onek": "tomato",
+  "kosul": "Fusarium Wilt",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "tomato spider mites": {
+  "bitki": "Tomato",
+  "bitki_tr": "domates",
+  "onek": "tomato",
+  "kosul": "spider mites",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "tomato verticillium wilt": {
+  "bitki": "Tomato",
+  "bitki_tr": "domates",
+  "onek": "tomato",
+  "kosul": "verticillium wilt",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "tomato_bacterial_spot": {
+  "bitki": "Tomato",
+  "bitki_tr": "domates",
+  "onek": "tomato",
+  "kosul": "bacterial_spot",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "tomato_early_blight": {
+  "bitki": "Tomato",
+  "bitki_tr": "domates",
+  "onek": "tomato",
+  "kosul": "early_blight",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "tomato_healthy_leaf": {
+  "bitki": "Tomato",
+  "bitki_tr": "domates",
+  "onek": "tomato",
+  "kosul": "healthy_leaf",
+  "belirsiz": false,
+  "saglikli_sinif": true,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "tomato_late_blight": {
+  "bitki": "Tomato",
+  "bitki_tr": "domates",
+  "onek": "tomato",
+  "kosul": "late_blight",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "tomato_leaf_curl": {
+  "bitki": "Tomato",
+  "bitki_tr": "domates",
+  "onek": "tomato",
+  "kosul": "leaf_curl",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "tomato_leaf_miner": {
+  "bitki": "Tomato",
+  "bitki_tr": "domates",
+  "onek": "tomato",
+  "kosul": "leaf_miner",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "tomato_leaf_mold": {
+  "bitki": "Tomato",
+  "bitki_tr": "domates",
+  "onek": "tomato",
+  "kosul": "leaf_mold",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ },
+ "tomato_septoria_leaf": {
+  "bitki": "Tomato",
+  "bitki_tr": "domates",
+  "onek": "tomato",
+  "kosul": "septoria_leaf",
+  "belirsiz": false,
+  "saglikli_sinif": false,
+  "bitkide_saglikli_sinif_yok": false
+ }
+}

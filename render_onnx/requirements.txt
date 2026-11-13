@@ -1,0 +1,9 @@
+# ONNX Runtime deploy package: no torch. Pinned for Python 3.11 (verified locally with Python 3.11.7).
+onnxruntime==1.31.1
+fastapi==0.136.1
+starlette==1.0.0
+pydantic==2.13.3
+uvicorn==0.46.0
+python-multipart==0.0.27
+pillow==12.0.0
+numpy==2.3.5
