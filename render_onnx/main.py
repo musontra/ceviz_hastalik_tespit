@@ -22,6 +22,7 @@ MODEL_PATH = os.path.join(MODEL_DIR, "efficientnet_52_v4.onnx")
 GATE_FILE = os.environ.get("GATE_FILE", "gate_12_v4.onnx")
 GATE_MODEL_PATH = os.path.join(MODEL_DIR, GATE_FILE)
 IMG_SIZE, TOP_K, GATE_THRESHOLD = 224, 5, 50.0
+PLANT_WARN_THRESHOLD = 0.70   # bitki uyumsuzluğu uyarısı; v4 val'den (analysis/faz6/faz6_bitki_uyari.md, t = 0,7008)
 MEAN = np.array([0.485, 0.456, 0.406], np.float32)
 STD = np.array([0.229, 0.224, 0.225], np.float32)
 
@@ -91,6 +92,7 @@ class PredictionResponse(BaseModel):
     sources: list
     is_walnut_leaf: bool
     plant_filter: Optional[str] = None
+    plant_warning: bool = False
 
 
 def preprocess(image: Image.Image) -> np.ndarray:
@@ -125,7 +127,15 @@ def run_gate(x: np.ndarray) -> float:
     return round(float(p[GATE_CLASS_NAMES.index("plant_leaf")]) * 100, 2)
 
 
-def build_response(probs: np.ndarray, gate_conf: float, plant_filter: Optional[str] = None) -> PredictionResponse:
+def plant_warning(logits: np.ndarray, plant: Optional[str]) -> bool:
+    """Bitki seçildiyse: maskesiz softmax'ta seçilen bitkinin sınıflarının toplam olasılığı eşiğin altında mı?"""
+    if plant is None:
+        return False
+    return bool(softmax(logits)[PLANT_CLASSES[plant]].sum() < PLANT_WARN_THRESHOLD)
+
+
+def build_response(probs: np.ndarray, gate_conf: float, plant_filter: Optional[str] = None,
+                   warn: bool = False) -> PredictionResponse:
     idx = int(probs.argmax())
     key = CLASS_NAMES[idx]
     plant = PLANT_MAP[key]["bitki"]
@@ -142,7 +152,7 @@ def build_response(probs: np.ndarray, gate_conf: float, plant_filter: Optional[s
         plant=PLANT_TR[plant], plant_confidence=round(plant_conf * 100, 2), gate_confidence=gate_conf,
         is_supported_leaf=True, top5=top5, is_healthy=bool(PLANT_MAP[key]["saglikli_sinif"]),
         info_verified=info.get("dogrulama", "").startswith("kaynaklı"), sources=info.get("kaynaklar", []),
-        is_walnut_leaf=plant == "Walnut", plant_filter=plant_filter,
+        is_walnut_leaf=plant == "Walnut", plant_filter=plant_filter, plant_warning=warn,
     )
 
 
@@ -180,8 +190,8 @@ async def predict(file: UploadFile = File(...), plant: Optional[str] = Form(None
                 "message": "Görüntüde desteklenen bir bitki yaprağı tespit edilemedi. Lütfen desteklenen bitkilerden "
                            "birinin yaprağını net biçimde çekin.",
                 "gate_confidence": gate_conf, "is_supported_leaf": False, "supported_plants": SUPPORTED_PLANTS})
-        probs = class_probs(session.run(None, {"input": x})[0][0], plant_key)
-        return build_response(probs, gate_conf, plant_key)
+        logits = session.run(None, {"input": x})[0][0]
+        return build_response(class_probs(logits, plant_key), gate_conf, plant_key, plant_warning(logits, plant_key))
     except HTTPException:
         raise
     except Exception as e:

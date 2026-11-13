@@ -35,6 +35,7 @@ DISEASE_INFO_PATH = os.path.join(BASE_DIR, "disease_info.json")
 IMG_SIZE = 224
 TOP_K = 5
 GATE_THRESHOLD = 50.0   # p(plant_leaf) %; argmax eşiği (analysis/faz3/KARARLAR.md K20)
+PLANT_WARN_THRESHOLD = 0.70   # bitki uyumsuzluğu uyarısı; v4 val'den (analysis/faz6/faz6_bitki_uyari.md, t = 0,7008)
 # Windows'ta CUDA_VISIBLE_DEVICES="" iken is_available() True, device_count() 0 dönebiliyor; ikisi de kontrol edilir.
 DEVICE = torch.device("cuda" if torch.cuda.is_available() and torch.cuda.device_count() > 0 else "cpu")
 
@@ -145,6 +146,7 @@ class PredictionResponse(BaseModel):
     sources: list
     is_walnut_leaf: bool   # eski sürümle geri uyum (= plant == ceviz)
     plant_filter: Optional[str] = None   # istekte bitki seçildiyse plant_map anahtarı
+    plant_warning: bool = False          # seçilen bitkinin maskesiz toplam olasılığı < PLANT_WARN_THRESHOLD
 
 
 def class_info(key: str) -> dict:
@@ -164,7 +166,15 @@ def run_gate(x: torch.Tensor) -> float:
     return round(probs[GATE_CLASS_NAMES.index("plant_leaf")].item() * 100, 2)
 
 
-def build_response(probs: torch.Tensor, gate_conf: float, plant_filter: Optional[str] = None) -> PredictionResponse:
+def plant_warning(logits: torch.Tensor, plant: Optional[str]) -> bool:
+    """Bitki seçildiyse: maskesiz softmax'ta seçilen bitkinin sınıflarının toplam olasılığı eşiğin altında mı?"""
+    if plant is None:
+        return False
+    return bool(torch.softmax(logits, dim=0)[PLANT_CLASSES[plant]].sum().item() < PLANT_WARN_THRESHOLD)
+
+
+def build_response(probs: torch.Tensor, gate_conf: float, plant_filter: Optional[str] = None,
+                   warn: bool = False) -> PredictionResponse:
     idx = int(probs.argmax())
     key = CLASS_NAMES[idx]
     plant = PLANT_MAP[key]["bitki"]
@@ -181,7 +191,7 @@ def build_response(probs: torch.Tensor, gate_conf: float, plant_filter: Optional
         plant=PLANT_TR[plant], plant_confidence=round(plant_conf * 100, 2), gate_confidence=gate_conf,
         is_supported_leaf=True, top5=top5, is_healthy=bool(PLANT_MAP[key]["saglikli_sinif"]),
         info_verified=info.get("dogrulama", "").startswith("kaynaklı"), sources=info.get("kaynaklar", []),
-        is_walnut_leaf=plant == "Walnut", plant_filter=plant_filter,
+        is_walnut_leaf=plant == "Walnut", plant_filter=plant_filter, plant_warning=warn,
     )
 
 
@@ -221,8 +231,8 @@ async def predict(file: UploadFile = File(...), plant: Optional[str] = Form(None
                            "birinin yaprağını net biçimde çekin.",
                 "gate_confidence": gate_conf, "is_supported_leaf": False, "supported_plants": SUPPORTED_PLANTS})
         with torch.no_grad():
-            probs = class_probs(model(x)[0], plant_key)
-        return build_response(probs, gate_conf, plant_key)
+            logits = model(x)[0]
+        return build_response(class_probs(logits, plant_key), gate_conf, plant_key, plant_warning(logits, plant_key))
     except HTTPException:
         raise
     except Exception as e:

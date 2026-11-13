@@ -460,6 +460,35 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (result['plant_warning'] == true) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF8E1),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFFFCC80)),
+                    ),
+                    child: const Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.info_outline, color: Color(0xFFEF6C00)),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Fotoğraf seçtiğiniz bitkiyle uyuşmuyor olabilir; '
+                            'fotoğrafı ve bitki seçimini kontrol edin.',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Color(0xFF6D4C41),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 Text(
                   result['description'],
                   style: const TextStyle(
