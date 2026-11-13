@@ -9,11 +9,11 @@ is_supported_leaf, top5, is_healthy, info_verified, sources.
 import io
 import json
 import os
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 import torch
 import torch.nn as nn
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 from pydantic import BaseModel
@@ -65,6 +65,30 @@ PLANT_MAP: Dict[str, dict] = load_json(PLANT_MAP_PATH)
 DISEASE_INFO: Dict[str, dict] = load_json(DISEASE_INFO_PATH)["siniflar"]
 PLANT_TR: Dict[str, str] = {v["bitki"]: v["bitki_tr"] for v in PLANT_MAP.values()}
 SUPPORTED_PLANTS = sorted(set(PLANT_TR.values()))
+# Bitki seçimi: anahtar = plant_map "bitki" (ör. "Walnut"); Türkçe ad ("ceviz") da kabul edilir, büyük/küçük harf duyarsız.
+PLANT_CLASSES: Dict[str, List[int]] = {p: [i for i, c in enumerate(CLASS_NAMES) if PLANT_MAP[c]["bitki"] == p]
+                                       for p in sorted(PLANT_TR)}
+PLANT_ALIASES: Dict[str, str] = {**{p.casefold(): p for p in PLANT_TR}, **{tr.casefold(): p for p, tr in PLANT_TR.items()}}
+VALID_PLANTS = [{"key": p, "name": PLANT_TR[p], "classes": len(PLANT_CLASSES[p])} for p in sorted(PLANT_TR)]
+
+
+def resolve_plant(name: Optional[str]) -> Optional[str]:
+    """Boş/None → None; geçerli ad → plant_map anahtarı; geçersiz → HTTP 400 (geçerli liste ile)."""
+    if name is None or not name.strip():
+        return None
+    key = PLANT_ALIASES.get(name.strip().casefold())
+    if key is None:
+        raise HTTPException(status_code=400, detail={"message": f"Geçersiz bitki adı: {name}", "valid_plants": VALID_PLANTS})
+    return key
+
+
+def class_probs(logits: torch.Tensor, plant: Optional[str] = None) -> torch.Tensor:
+    """Softmax; bitki verilirse yalnız o bitkinin sınıfları (diğer logitler -inf) üzerinde yeniden softmax."""
+    if plant is not None:
+        mask = torch.full_like(logits, float("-inf"))
+        mask[PLANT_CLASSES[plant]] = 0.0
+        logits = logits + mask
+    return torch.softmax(logits, dim=0)
 
 print(f"52 sınıflı model yükleniyor: {MODEL_PATH}")
 model = load_model(MODEL_PATH, len(CLASS_NAMES))
@@ -120,6 +144,7 @@ class PredictionResponse(BaseModel):
     info_verified: bool
     sources: list
     is_walnut_leaf: bool   # eski sürümle geri uyum (= plant == ceviz)
+    plant_filter: Optional[str] = None   # istekte bitki seçildiyse plant_map anahtarı
 
 
 def class_info(key: str) -> dict:
@@ -139,7 +164,7 @@ def run_gate(x: torch.Tensor) -> float:
     return round(probs[GATE_CLASS_NAMES.index("plant_leaf")].item() * 100, 2)
 
 
-def build_response(probs: torch.Tensor, gate_conf: float) -> PredictionResponse:
+def build_response(probs: torch.Tensor, gate_conf: float, plant_filter: Optional[str] = None) -> PredictionResponse:
     idx = int(probs.argmax())
     key = CLASS_NAMES[idx]
     plant = PLANT_MAP[key]["bitki"]
@@ -156,7 +181,7 @@ def build_response(probs: torch.Tensor, gate_conf: float) -> PredictionResponse:
         plant=PLANT_TR[plant], plant_confidence=round(plant_conf * 100, 2), gate_confidence=gate_conf,
         is_supported_leaf=True, top5=top5, is_healthy=bool(PLANT_MAP[key]["saglikli_sinif"]),
         info_verified=info.get("dogrulama", "").startswith("kaynaklı"), sources=info.get("kaynaklar", []),
-        is_walnut_leaf=plant == "Walnut",
+        is_walnut_leaf=plant == "Walnut", plant_filter=plant_filter,
     )
 
 
@@ -172,8 +197,14 @@ def health():
             "gate_threshold": GATE_THRESHOLD}
 
 
+@app.get("/plants")
+def plants():
+    return {"plants": VALID_PLANTS}
+
+
 @app.post("/predict", response_model=PredictionResponse)
-async def predict(file: UploadFile = File(...)):
+async def predict(file: UploadFile = File(...), plant: Optional[str] = Form(None)):
+    plant_key = resolve_plant(plant)
     ct = file.content_type or ""
     if ct and ct != "application/octet-stream" and not ct.startswith("image/"):
         raise HTTPException(status_code=400, detail="Lütfen bir görüntü dosyası gönderin.")
@@ -190,8 +221,8 @@ async def predict(file: UploadFile = File(...)):
                            "birinin yaprağını net biçimde çekin.",
                 "gate_confidence": gate_conf, "is_supported_leaf": False, "supported_plants": SUPPORTED_PLANTS})
         with torch.no_grad():
-            probs = torch.softmax(model(x), dim=1)[0]
-        return build_response(probs, gate_conf)
+            probs = class_probs(model(x)[0], plant_key)
+        return build_response(probs, gate_conf, plant_key)
     except HTTPException:
         raise
     except Exception as e:

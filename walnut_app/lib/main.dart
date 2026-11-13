@@ -47,6 +47,23 @@ class _HomePageState extends State<HomePage> {
   bool _isLoading = false;
   Map<String, dynamic>? _result;
   String? _errorMessage;
+  String? _selectedPlant; // null = otomatik (bitki seçimi yok)
+
+  // Backend /plants anahtarları (plant_map.json "bitki") ve Türkçe adları
+  static const Map<String, String> _plants = {
+    'Apple': 'Elma',
+    'Apricot': 'Kayısı',
+    'Bean': 'Fasulye',
+    'Cherry': 'Kiraz',
+    'Corn': 'Mısır',
+    'Fig': 'İncir',
+    'Grape': 'Üzüm',
+    'Loquat': 'Yenidünya',
+    'Pear': 'Armut',
+    'Persimmon': 'Hurma',
+    'Tomato': 'Domates',
+    'Walnut': 'Ceviz',
+  };
 
   final ImagePicker _picker = ImagePicker();
 
@@ -103,6 +120,9 @@ class _HomePageState extends State<HomePage> {
           contentType: MediaType('image', 'jpeg'),
         ),
       );
+      if (_selectedPlant != null) {
+        request.fields['plant'] = _selectedPlant!;
+      }
 
       final response = await request.send().timeout(
         const Duration(seconds: 120),
@@ -178,6 +198,31 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 12),
+
+            // Bitki seçimi (isteğe bağlı)
+            DropdownButtonFormField<String?>(
+              initialValue: _selectedPlant,
+              decoration: const InputDecoration(
+                labelText: 'Bitki (isteğe bağlı)',
+                border: OutlineInputBorder(),
+              ),
+              items: [
+                const DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text('Otomatik (bitkiyi model belirlesin)'),
+                ),
+                ..._plants.entries.map(
+                  (e) => DropdownMenuItem<String?>(
+                    value: e.key,
+                    child: Text(e.value),
+                  ),
+                ),
+              ],
+              onChanged: _isLoading
+                  ? null
+                  : (v) => setState(() => _selectedPlant = v),
             ),
             const SizedBox(height: 12),
 
