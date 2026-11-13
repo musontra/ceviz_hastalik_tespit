@@ -10,7 +10,7 @@ void main() {
 }
 
 // ─── API URL ─────────────────────────────────────────────────────────────────
-const String API_URL = "https://walnut-disease-api.onrender.com/predict";
+const String apiUrl = "https://walnut-disease-api.onrender.com/predict";
 
 // ─── TEMA ────────────────────────────────────────────────────────────────────
 class WalnutApp extends StatelessWidget {
@@ -95,7 +95,7 @@ class _HomePageState extends State<HomePage> {
     });
 
     try {
-      final request = http.MultipartRequest('POST', Uri.parse(API_URL));
+      final request = http.MultipartRequest('POST', Uri.parse(apiUrl));
       request.files.add(
         await http.MultipartFile.fromPath(
           'file',
@@ -116,8 +116,7 @@ class _HomePageState extends State<HomePage> {
         });
       } else if (response.statusCode == 422) {
         setState(() {
-          _errorMessage =
-              "Ceviz yaprağı tespit edilemedi. Lütfen net bir ceviz yaprağı fotoğrafı çekin.";
+          _errorMessage = _rejectMessage(responseBody);
           _isLoading = false;
         });
       } else {
@@ -236,7 +235,7 @@ class _HomePageState extends State<HomePage> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -314,7 +313,14 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildResultCard() {
     final result = _result!;
-    final bool isHealthy = result['disease_key'] == 'Walnut_Normal';
+    final bool isHealthy =
+        result['is_healthy'] ?? result['disease_key'] == 'Walnut_Normal';
+    final String? plant = result['plant'];
+    final List predictions = result['top5'] ??
+        (result['all_predictions'] as Map)
+            .entries
+            .map((e) => {'name': e.key, 'confidence': e.value})
+            .toList();
     final double confidence = result['confidence'].toDouble();
 
     return Container(
@@ -323,7 +329,7 @@ class _HomePageState extends State<HomePage> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -364,6 +370,14 @@ class _HomePageState extends State<HomePage> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+                      if (plant != null)
+                        Text(
+                          'Bitki: $plant (%${result['plant_confidence']})',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                          ),
+                        ),
                       Text(
                         'Güven: %$confidence',
                         style: const TextStyle(
@@ -380,7 +394,7 @@ class _HomePageState extends State<HomePage> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
@@ -425,7 +439,7 @@ class _HomePageState extends State<HomePage> {
 
                 _buildSectionTitle(
                   Icons.medical_services_outlined,
-                  'Tedavi Önerileri',
+                  'Öneriler',
                   const Color(0xFF4CAF50),
                 ),
                 const SizedBox(height: 8),
@@ -437,12 +451,15 @@ class _HomePageState extends State<HomePage> {
 
                 _buildSectionTitle(
                   Icons.bar_chart,
-                  'Tüm Tahminler',
+                  'En Olası Tahminler',
                   Colors.blue,
                 ),
                 const SizedBox(height: 8),
-                ...(result['all_predictions'] as Map).entries.map(
-                  (e) => _buildPredictionBar(e.key, e.value.toDouble()),
+                ...predictions.map(
+                  (p) => _buildPredictionBar(
+                    p['name'].toString(),
+                    (p['confidence'] as num).toDouble(),
+                  ),
                 ),
               ],
             ),
@@ -450,6 +467,17 @@ class _HomePageState extends State<HomePage> {
         ],
       ),
     );
+  }
+
+  String _rejectMessage(String body) {
+    try {
+      final detail = jsonDecode(body)['detail'];
+      if (detail is Map && detail['message'] != null) {
+        return detail['message'].toString();
+      }
+    } catch (_) {}
+    return "Desteklenen bir bitki yaprağı tespit edilemedi. "
+        "Lütfen yaprağı net biçimde çekin.";
   }
 
   Widget _buildSectionTitle(IconData icon, String title, Color color) {

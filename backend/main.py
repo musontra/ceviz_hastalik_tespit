@@ -1,178 +1,104 @@
-import os
+"""Bitki yaprağı hastalık tespiti API'si (iki aşamalı).
+
+Aşama 1 — gate: görüntü desteklenen 12 bitkiden birinin yaprağı mı? (EfficientNet-B0, 2 sınıf)
+Aşama 2 — 52 sınıflı EfficientNet-B0 (models/v4, seed 42): sınıf + bitki.
+Hastalık bilgisi: disease_info.json (kaynaklı; doğrulanmamış sınıflar açıkça işaretli).
+Yanıt alanları eski sürümle geri uyumludur; yeni alanlar: plant, plant_confidence, gate_confidence,
+is_supported_leaf, top5, is_healthy, info_verified, sources.
+"""
+import io
 import json
+import os
+from typing import Dict, List
+
 import torch
 import torch.nn as nn
-from torchvision import models, transforms
-from PIL import Image
-import io
-
-from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from PIL import Image
 from pydantic import BaseModel
-from typing import Dict
+from torchvision import models, transforms
 
 # ─── AYARLAR ────────────────────────────────────────────────────────────────
-BASE_DIR         = os.path.dirname(os.path.abspath(__file__))
-MODEL_PATH       = os.path.join(BASE_DIR, "models", "best_model_efficientnet.pth")
-CLASS_NAMES_PATH = os.path.join(BASE_DIR, "models", "class_names.json")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_DIR = os.path.join(BASE_DIR, "models")
+MODEL_PATH = os.path.join(MODEL_DIR, "efficientnet_52_v4.pth")
+CLASS_NAMES_PATH = os.path.join(MODEL_DIR, "class_names_52.json")
+PLANT_MAP_PATH = os.path.join(MODEL_DIR, "plant_map.json")
+GATE_FILE = os.environ.get("GATE_FILE", "gate_v2.pth")
+GATE_MODEL_PATH = os.path.join(MODEL_DIR, GATE_FILE)
+GATE_CLASS_NAMES_PATH = os.path.join(MODEL_DIR, "gate_class_names_v2.json")
+DISEASE_INFO_PATH = os.path.join(BASE_DIR, "disease_info.json")
 
-# AŞAMA-1: GATE modeli (ceviz yaprağı mı, değil mi?)
-GATE_MODEL_PATH       = os.path.join(BASE_DIR, "models", "best_model_gate.pth")
-GATE_CLASS_NAMES_PATH = os.path.join(BASE_DIR, "models", "gate_class_names.json")
+IMG_SIZE = 224
+TOP_K = 5
+GATE_THRESHOLD = 50.0   # p(plant_leaf) %; argmax eşiği (analysis/faz3/KARARLAR.md K20)
+# Windows'ta CUDA_VISIBLE_DEVICES="" iken is_available() True, device_count() 0 dönebiliyor; ikisi de kontrol edilir.
+DEVICE = torch.device("cuda" if torch.cuda.is_available() and torch.cuda.device_count() > 0 else "cpu")
 
-IMG_SIZE         = 224
-DEVICE           = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-CONFIDENCE_THRESHOLD = 70.0  # hastalık modeli: %70 altı düşük güven uyarısı
 
-# Gate eşiği: "walnut_leaf" olasılığı bu değerin altındaysa görüntü reddedilir
-GATE_THRESHOLD       = 60.0  # %
+def load_json(path: str):
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
 
-# ─── HASTALIK BİLGİLERİ ─────────────────────────────────────────────────────
-DISEASE_INFO: Dict[str, dict] = {
-    "Walnut_Anthracnose": {
-        "tr_name": "Ceviz Antraknoz Hastalığı",
-        "description": "Gnomonia leptostyla mantarının neden olduğu fungal bir hastalıktır. Yapraklarda kahverengi-siyah lekeler ve erken yaprak dökülmesine yol açar.",
-        "symptoms": [
-            "Yapraklarda kahverengi-siyah düzensiz lekeler",
-            "Yaprak kenarlarından başlayan kuruma",
-            "Erken yaprak dökülmesi",
-            "Meyvelerde siyah lekeler ve çürüme"
-        ],
-        "treatment": [
-            "Bakır içerikli fungisitler uygulayın (örn. Bordo bulamacı)",
-            "Hasta yaprakları toplayıp imha edin",
-            "Ağaç çevresini temiz tutun",
-            "İlkbaharda tomurcuk patlaması öncesi koruyucu ilaçlama yapın"
-        ],
-        "severity": "Orta-Yüksek"
-    },
-    "Walnut_Blotch": {
-        "tr_name": "Ceviz Yaprak Leke Hastalığı",
-        "description": "Ophiognomonia leptostyla'nın neden olduğu fungal bir hastalıktır. Yapraklarda büyük kahverengi lekeler oluşturur.",
-        "symptoms": [
-            "Yapraklarda büyük, düzensiz kahverengi lekeler",
-            "Leke kenarlarında sarı hale",
-            "Yaprak yüzeyinde siyah sporlar",
-            "Şiddetli enfeksiyonda yaprak dökülmesi"
-        ],
-        "treatment": [
-            "Mankozeb veya klorotalonil içerikli fungisit uygulayın",
-            "Hasta bitki artıklarını imha edin",
-            "Ağaçlar arası mesafeyi artırarak hava sirkülasyonu sağlayın",
-            "Yağmurlu dönemlerde koruyucu ilaçlama yapın"
-        ],
-        "severity": "Orta"
-    },
-    "Walnut_Gall_Mite": {
-        "tr_name": "Ceviz Parmakçık Akarı",
-        "description": "Aceria erinea akarının neden olduğu bir hastalıktır. Yapraklarda karakteristik tüylü galler (ur) oluşturur.",
-        "symptoms": [
-            "Yaprak üst yüzeyinde kabarık yeşil-sarı lekeler",
-            "Yaprak alt yüzeyinde beyaz-kahverengi tüylü ur oluşumu",
-            "Yapraklarda şekil bozukluğu",
-            "Şiddetli enfeksiyonda yaprak dökülmesi"
-        ],
-        "treatment": [
-            "Kükürt içerikli akarisit uygulayın",
-            "İlkbaharda tomurcuk patlaması öncesi ilaçlama yapın",
-            "Hasta yaprakları toplayıp imha edin",
-            "Doğal düşmanların (yırtıcı akarlar) korunmasına dikkat edin"
-        ],
-        "severity": "Düşük-Orta"
-    },
-    "Walnut_Normal": {
-        "tr_name": "Sağlıklı Ceviz Yaprağı",
-        "description": "Yaprak sağlıklı görünmektedir, herhangi bir hastalık belirtisi tespit edilmemiştir.",
-        "symptoms": [],
-        "treatment": [
-            "Düzenli sulama yapın",
-            "Dengeli gübre uygulayın",
-            "Periyodik kontroller ile erken tespit sağlayın",
-            "Ağaç çevresini temiz tutun"
-        ],
-        "severity": "Yok"
-    },
-    "Walnut_Shot_hole": {
-        "tr_name": "Ceviz Kurşun Deliği Hastalığı",
-        "description": "Wilsonomyces carpophilus mantarının neden olduğu fungal bir hastalıktır. Yapraklarda delikler oluşturması ile karakteristiktir.",
-        "symptoms": [
-            "Yapraklarda küçük kahverengi lekeler",
-            "Lekelerin ortasının dökülerek delik oluşturması",
-            "Yapraklarda çok sayıda küçük delik görünümü",
-            "Erken yaprak dökülmesi"
-        ],
-        "treatment": [
-            "Bakır oksiklorür içerikli fungisit uygulayın",
-            "İlkbaharda tomurcuk patlaması döneminde ilaçlama yapın",
-            "Hasta yaprakları toplayıp yakın",
-            "Ağaçların havalanmasını artırın, aşırı sulama yapmayın"
-        ],
-        "severity": "Orta"
-    }
-}
 
-# ─── MODEL YÜKLEME ───────────────────────────────────────────────────────────
-def load_model(model_path: str, num_classes: int):
-    """EfficientNet-B0 (hem gate hem hastalık modeli aynı mimaride)."""
+def load_model(model_path: str, num_classes: int) -> nn.Module:
+    """EfficientNet-B0 + eğitimdeki başlık (Dropout 0.3 - Linear 256 - ReLU - Dropout 0.2 - Linear N)."""
     model = models.efficientnet_b0(weights=None)
     model.classifier = nn.Sequential(
         nn.Dropout(0.3),
         nn.Linear(model.classifier[1].in_features, 256),
         nn.ReLU(),
         nn.Dropout(0.2),
-        nn.Linear(256, num_classes)
+        nn.Linear(256, num_classes),
     )
-    model.load_state_dict(torch.load(model_path, map_location=DEVICE, weights_only=True))
+    model.load_state_dict(torch.load(model_path, map_location="cpu", weights_only=True))
     model.to(DEVICE)
     model.eval()
     return model
 
-# Hastalık sınıf isimlerini yükle
-with open(CLASS_NAMES_PATH, "r", encoding="utf-8") as f:
-    CLASS_NAMES = json.load(f)
 
-# AŞAMA-2: Hastalık modelini yükle
-print(f"Hastalık modeli yükleniyor: {MODEL_PATH}")
+CLASS_NAMES: List[str] = load_json(CLASS_NAMES_PATH)
+PLANT_MAP: Dict[str, dict] = load_json(PLANT_MAP_PATH)
+DISEASE_INFO: Dict[str, dict] = load_json(DISEASE_INFO_PATH)["siniflar"]
+PLANT_TR: Dict[str, str] = {v["bitki"]: v["bitki_tr"] for v in PLANT_MAP.values()}
+SUPPORTED_PLANTS = sorted(set(PLANT_TR.values()))
+
+print(f"52 sınıflı model yükleniyor: {MODEL_PATH}")
 model = load_model(MODEL_PATH, len(CLASS_NAMES))
-print(f"Hastalık modeli yüklendi. Cihaz: {DEVICE}")
 
-# AŞAMA-1: Gate modelini yükle (varsa). Yoksa uygulama yine çalışır ama
-# 2 aşamalı filtre devre dışı kalır.
-GATE_CLASS_NAMES: list = []
+GATE_CLASS_NAMES: List[str] = []
 gate_model = None
-if os.path.exists(GATE_MODEL_PATH) and os.path.exists(GATE_CLASS_NAMES_PATH):
-    with open(GATE_CLASS_NAMES_PATH, "r", encoding="utf-8") as f:
-        GATE_CLASS_NAMES = json.load(f)
+if os.path.exists(GATE_MODEL_PATH):
+    GATE_CLASS_NAMES = load_json(GATE_CLASS_NAMES_PATH)
     print(f"Gate modeli yükleniyor: {GATE_MODEL_PATH}")
     gate_model = load_model(GATE_MODEL_PATH, len(GATE_CLASS_NAMES))
-    print(f"Gate modeli yüklendi. Sınıflar: {GATE_CLASS_NAMES}")
 else:
-    print("⚠ Gate modeli bulunamadı — 2 aşamalı filtre DEVRE DIŞI. "
-          "Önce train_gate.py ile eğitip backend/models/ altına kopyalayın.")
+    print(f"UYARI: gate modeli bulunamadı ({GATE_MODEL_PATH}); 1. aşama devre dışı.")
+print(f"Modeller yüklendi. Cihaz: {DEVICE}")
 
-# ─── GÖRÜNTÜ DÖNÜŞÜMÜ ───────────────────────────────────────────────────────
 transform = transforms.Compose([
     transforms.Resize((IMG_SIZE, IMG_SIZE)),
     transforms.ToTensor(),
-    transforms.Normalize([0.485, 0.456, 0.406],
-                         [0.229, 0.224, 0.225])
+    transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
 ])
 
-# ─── FASTAPI UYGULAMASI ──────────────────────────────────────────────────────
+# ─── FASTAPI ─────────────────────────────────────────────────────────────────
 app = FastAPI(
-    title="Ceviz Hastalık Tespiti API",
-    description="Ceviz yaprağı görüntüsünden hastalık tespit eden yapay zeka API'si",
-    version="1.0.0"
+    title="Bitki Yaprağı Hastalık Tespiti API",
+    description="12 bitki / 52 sınıf; iki aşamalı (gate + sınıflandırıcı). Sonuçlar ön sonuçtur, kesin teşhis değildir.",
+    version="2.0.0",
 )
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
-# ─── RESPONSE MODELİ ─────────────────────────────────────────────────────────
+class Prediction(BaseModel):
+    key: str
+    name: str
+    plant: str
+    confidence: float
+
+
 class PredictionResponse(BaseModel):
     success: bool
     disease_key: str
@@ -183,100 +109,88 @@ class PredictionResponse(BaseModel):
     treatment: list
     severity: str
     all_predictions: dict
-    is_walnut_leaf: bool = True          # Aşama-1 sonucu
-    gate_confidence: float = 0.0         # "ceviz yaprağı" olma olasılığı (%)
+    plant: str
+    plant_confidence: float
+    gate_confidence: float
+    is_supported_leaf: bool
+    top5: List[Prediction]
+    is_healthy: bool
+    info_verified: bool
+    sources: list
+    is_walnut_leaf: bool   # eski sürümle geri uyum (= plant == ceviz)
 
-# ─── ENDPOİNTLER ─────────────────────────────────────────────────────────────
+
+def class_info(key: str) -> dict:
+    info = DISEASE_INFO.get(key)
+    if info is None:
+        return {"tr_name": key, "description": "Bilgi henüz doğrulanmadı.", "symptoms": [], "treatment": [],
+                "severity": "Doğrulanmadı", "kaynaklar": [], "dogrulama": "doğrulanmadı"}
+    return info
+
+
+def run_gate(x: torch.Tensor) -> float:
+    """p(plant_leaf) yüzdesi; gate yoksa 100."""
+    if gate_model is None:
+        return 100.0
+    with torch.no_grad():
+        probs = torch.softmax(gate_model(x), dim=1)[0]
+    return round(probs[GATE_CLASS_NAMES.index("plant_leaf")].item() * 100, 2)
+
+
+def build_response(probs: torch.Tensor, gate_conf: float) -> PredictionResponse:
+    idx = int(probs.argmax())
+    key = CLASS_NAMES[idx]
+    plant = PLANT_MAP[key]["bitki"]
+    plant_conf = sum(probs[i].item() for i, c in enumerate(CLASS_NAMES) if PLANT_MAP[c]["bitki"] == plant)
+    info = class_info(key)
+    top = torch.topk(probs, k=min(TOP_K, len(CLASS_NAMES)))
+    top5 = [Prediction(key=CLASS_NAMES[i], name=class_info(CLASS_NAMES[i])["tr_name"],
+                       plant=PLANT_TR[PLANT_MAP[CLASS_NAMES[i]]["bitki"]], confidence=round(p * 100, 2))
+            for p, i in zip(top.values.tolist(), top.indices.tolist())]
+    return PredictionResponse(
+        success=True, disease_key=key, disease_name=info["tr_name"], confidence=round(probs[idx].item() * 100, 2),
+        description=info["description"], symptoms=info["symptoms"], treatment=info["treatment"], severity=info["severity"],
+        all_predictions={c: round(probs[i].item() * 100, 2) for i, c in enumerate(CLASS_NAMES)},
+        plant=PLANT_TR[plant], plant_confidence=round(plant_conf * 100, 2), gate_confidence=gate_conf,
+        is_supported_leaf=True, top5=top5, is_healthy=bool(PLANT_MAP[key]["saglikli_sinif"]),
+        info_verified=info.get("dogrulama", "").startswith("kaynaklı"), sources=info.get("kaynaklar", []),
+        is_walnut_leaf=plant == "Walnut",
+    )
+
+
 @app.get("/")
 def root():
-    return {
-        "message": "Ceviz Hastalık Tespiti API",
-        "version": "1.0.0",
-        "status": "active",
-        "device": str(DEVICE)
-    }
+    return {"message": "Bitki Yaprağı Hastalık Tespiti API", "version": "2.0.0", "status": "active", "device": str(DEVICE)}
+
 
 @app.get("/health")
 def health():
-    return {
-        "status": "healthy",
-        "model": "EfficientNet-B0",
-        "classes": CLASS_NAMES,
-        "gate_enabled": gate_model is not None,
-        "gate_classes": GATE_CLASS_NAMES,
-        "gate_threshold": GATE_THRESHOLD,
-    }
+    return {"status": "healthy", "model": "EfficientNet-B0 (52 sınıf, models/v4 seed 42)", "classes": len(CLASS_NAMES),
+            "plants": SUPPORTED_PLANTS, "gate_enabled": gate_model is not None, "gate_file": GATE_FILE,
+            "gate_threshold": GATE_THRESHOLD}
+
 
 @app.post("/predict", response_model=PredictionResponse)
 async def predict(file: UploadFile = File(...)):
     ct = file.content_type or ""
-    if ct and ct not in ("application/octet-stream",) and not ct.startswith("image/"):
+    if ct and ct != "application/octet-stream" and not ct.startswith("image/"):
         raise HTTPException(status_code=400, detail="Lütfen bir görüntü dosyası gönderin.")
-
     try:
-        contents = await file.read()
-        image = Image.open(io.BytesIO(contents)).convert("RGB")
-        input_tensor = transform(image).unsqueeze(0).to(DEVICE)
-
-        # ── AŞAMA-1: GATE — bu bir ceviz yaprağı mı? ──────────────────────
-        gate_confidence_val = 100.0
-        if gate_model is not None:
-            with torch.no_grad():
-                gate_out   = gate_model(input_tensor)
-                gate_probs = torch.softmax(gate_out, dim=1)[0]
-
-            walnut_idx = GATE_CLASS_NAMES.index("walnut_leaf")
-            gate_confidence_val = round(gate_probs[walnut_idx].item() * 100, 2)
-
-            # "ceviz yaprağı" olasılığı eşiğin altındaysa hastalık modelini
-            # hiç çalıştırmadan reddet
-            if gate_confidence_val < GATE_THRESHOLD:
-                raise HTTPException(
-                    status_code=422,
-                    detail=(
-                        "Görüntüde ceviz yaprağı tespit edilemedi "
-                        f"(ceviz yaprağı olasılığı: %{gate_confidence_val}). "
-                        "Lütfen net bir ceviz yaprağı fotoğrafı çekin."
-                    )
-                )
-
-        # ── AŞAMA-2: Hastalık sınıflandırması ─────────────────────────────
+        image = Image.open(io.BytesIO(await file.read())).convert("RGB")
+    except Exception:
+        raise HTTPException(status_code=400, detail="Görüntü okunamadı.")
+    try:
+        x = transform(image).unsqueeze(0).to(DEVICE)
+        gate_conf = run_gate(x)
+        if gate_conf < GATE_THRESHOLD:
+            raise HTTPException(status_code=422, detail={
+                "message": "Görüntüde desteklenen bir bitki yaprağı tespit edilemedi. Lütfen desteklenen bitkilerden "
+                           "birinin yaprağını net biçimde çekin.",
+                "gate_confidence": gate_conf, "is_supported_leaf": False, "supported_plants": SUPPORTED_PLANTS})
         with torch.no_grad():
-            outputs = model(input_tensor)
-            probabilities = torch.softmax(outputs, dim=1)[0]
-
-        confidence, predicted_idx = probabilities.max(0)
-        predicted_class = CLASS_NAMES[predicted_idx.item()]
-        confidence_val = round(confidence.item() * 100, 2)
-
-        all_preds = {
-            CLASS_NAMES[i]: round(probabilities[i].item() * 100, 2)
-            for i in range(len(CLASS_NAMES))
-        }
-
-        info = DISEASE_INFO.get(predicted_class, {
-            "tr_name": predicted_class,
-            "description": "Bilgi bulunamadı.",
-            "symptoms": [],
-            "treatment": [],
-            "severity": "Bilinmiyor"
-        })
-
-        return PredictionResponse(
-            success=True,
-            disease_key=predicted_class,
-            disease_name=info["tr_name"],
-            confidence=confidence_val,
-            description=info["description"],
-            symptoms=info["symptoms"],
-            treatment=info["treatment"],
-            severity=info["severity"],
-            all_predictions=all_preds,
-            is_walnut_leaf=True,
-            gate_confidence=gate_confidence_val
-        )
-
+            probs = torch.softmax(model(x), dim=1)[0]
+        return build_response(probs, gate_conf)
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Tahmin hatası: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Tahmin hatası: {e}")

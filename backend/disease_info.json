@@ -1,0 +1,657 @@
+{
+ "_meta": {
+  "uyari": "Bu bilgiler genel bilgilendirme amaçlıdır; modelin tahmini kesin teşhis değildir. Kimyasal ürün ve doz önerisi verilmemektedir.",
+  "erisim_tarihi": "13.11.2026",
+  "sinif_sayisi": 52,
+  "kaynakli_sinif": [
+   "Walnut Anthracnose_leaf disease",
+   "Walnut Blotch_leaf disease",
+   "Walnut leaf gall mite"
+  ]
+ },
+ "siniflar": {
+  "Apple Brown_spot": {
+   "tr_name": "Elma – Brown_spot",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Apple Normal": {
+   "tr_name": "Elma – Normal",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Apple black_spot": {
+   "tr_name": "Elma – black_spot",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Apricot Normal": {
+   "tr_name": "Kayısı – Normal",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Apricot blight leaf disease": {
+   "tr_name": "Kayısı – blight leaf disease",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Apricot shot_hole": {
+   "tr_name": "Kayısı – shot_hole",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Bean Fungal_leaf disease": {
+   "tr_name": "Fasulye – Fungal_leaf disease",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Bean Normal leaf": {
+   "tr_name": "Fasulye – Normal leaf",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Bean bean rust image": {
+   "tr_name": "Fasulye – bean rust image",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Bean shot_hole": {
+   "tr_name": "Fasulye – shot_hole",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Cherry Leaf Scorch": {
+   "tr_name": "Kiraz – Leaf Scorch",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Cherry Normal leaf": {
+   "tr_name": "Kiraz – Normal leaf",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Cherry brown_spot": {
+   "tr_name": "Kiraz – brown_spot",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Cherry purple leaf spot": {
+   "tr_name": "Kiraz – purple leaf spot",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Cherry_shot hole disease": {
+   "tr_name": "Kiraz – shot hole disease",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Corn Fungal leaf": {
+   "tr_name": "Mısır – Fungal leaf",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Corn Normal leaf": {
+   "tr_name": "Mısır – Normal leaf",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Corn gray leaf spot": {
+   "tr_name": "Mısır – gray leaf spot",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Corn holcus_ leaf spot": {
+   "tr_name": "Mısır – holcus_ leaf spot",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Fig Blight_leaf disease": {
+   "tr_name": "Incir – Blight_leaf disease",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Fig Brown spot": {
+   "tr_name": "Incir – Brown spot",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Fig normal leaf": {
+   "tr_name": "Incir – normal leaf",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Fig_rust leaf": {
+   "tr_name": "Incir – rust leaf",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Grape Anthracnose leaf": {
+   "tr_name": "Üzüm – Anthracnose leaf",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Grape Brown spot leaf": {
+   "tr_name": "Üzüm – Brown spot leaf",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Grape Downy mildew leaf": {
+   "tr_name": "Üzüm – Downy mildew leaf",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Grape Mites_leaf disease": {
+   "tr_name": "Üzüm – Mites_leaf disease",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Grape Normal_leaf": {
+   "tr_name": "Üzüm – Normal_leaf",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Grape Powdery_mildew leaf": {
+   "tr_name": "Üzüm – Powdery_mildew leaf",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Grape shot hole leaf disease": {
+   "tr_name": "Üzüm – shot hole leaf disease",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Lokat Normal leaf": {
+   "tr_name": "Yenidünya – Normal leaf",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Pear Black spot _ leaf disease": {
+   "tr_name": "Armut – Black spot _ leaf disease",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Pear Normal _leaf": {
+   "tr_name": "Armut – Normal _leaf",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Pear fire blight": {
+   "tr_name": "Armut – fire blight",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "Walnut Anthracnose_leaf disease": {
+   "tr_name": "Ceviz antraknozu",
+   "description": "Ophiognomonia (eski adıyla Gnomonia) leptostyla mantarının neden olduğu yaprak ve meyve hastalığıdır; eşeysiz evresi Marssonina juglandis adıyla da anılır (UC IPM, Penn State). Mantar yere dökülen yapraklarda kışlar; ilkbaharda yağmurla yayılan sporlar yeni enfeksiyonları başlatır, lekelerde oluşan sporlar hastalığı sezon içinde yayar (UC IPM).",
+   "symptoms": [
+    "Yapraklarda küçük ölü (nekrotik) noktalar; zamanla büyüyerek kahverengi lekelere dönüşür (UC IPM).",
+    "Lekeler yuvarlak ile düzensiz arası, kırmızımsı kahverengiden grimsi kahverengiye; çevresinde sarı hale görülebilir (WSU, Penn State).",
+    "Büyük lekelerde yaprakçıklarda sararma ve erken yaprak dökümü (UC IPM, Penn State).",
+    "Yaprak sapı, sürgün ve meyve kabuğunda da benzer lekeler; erken meyve enfeksiyonu meyve dökümüne yol açabilir (UC IPM, WSU)."
+   ],
+   "treatment": [
+    "Hastalık yere dökülen yapraklarda kışlar; dökülen yaprakları ve meyveleri toplayıp uzaklaştırmak ilkbahardaki bulaşma kaynağını azaltabilir (UC IPM, WSU). UC IPM bu uygulamanın cevizde deneysel olarak test edilmediğini belirtir.",
+    "Uygulanabiliyorsa hastalıklı sürgünleri budayın (WSU).",
+    "Yeni dikimde hassas olduğu bilinen çeşitlerden kaçının (WSU).",
+    "Ağacın gücünü korumak için dengeli bakım ve gübreleme (Penn State).",
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Kaynaklara göre: tek başına ağaca verdiği doğrudan zarar sınırlı olabilir, ancak tekrarlayan şiddetli yaprak dökümü ağacı zayıflatır (Penn State); erken meyve enfeksiyonu verim kaybına yol açabilir (UC IPM).",
+   "kaynaklar": [
+    {
+     "baslik": "UC IPM — Walnut Pest Management Guidelines: Anthracnose",
+     "url": "https://ipm.ucanr.edu/agriculture/walnut/anthracnose",
+     "erisim": "13.11.2026"
+    },
+    {
+     "baslik": "Penn State Extension — Walnut Anthracnose",
+     "url": "https://extension.psu.edu/walnut-anthracnose",
+     "erisim": "13.11.2026"
+    },
+    {
+     "baslik": "WSU Hortsense — Walnut: Anthracnose (Blotch)",
+     "url": "https://hortsense.cahnrs.wsu.edu/fact-sheet/walnut-anthracnose-blotch/",
+     "erisim": "13.11.2026"
+    }
+   ],
+   "dogrulama": "kaynaklı"
+  },
+  "Walnut Blotch_leaf disease": {
+   "tr_name": "Ceviz yaprak lekesi (blotch)",
+   "description": "İncelenen kaynaklarda 'walnut blotch' (yaprak lekesi), ceviz antraknozuyla aynı hastalığın adıdır: WSU sayfasının başlığı 'Anthracnose (Blotch)' olup ikisini tek hastalık olarak ele alır; etken Ophiognomonia/Gnomonia leptostyla'dır. PlantCity veri setinde 'Anthracnose' ve 'Blotch' ayrı sınıflardır; veri setinin bu iki sınıfı hangi ölçüte göre ayırdığı doğrulanmadı.",
+   "symptoms": [
+    "Yapraklarda küçük ölü (nekrotik) noktalar; zamanla büyüyerek kahverengi lekelere dönüşür (UC IPM).",
+    "Lekeler yuvarlak ile düzensiz arası, kırmızımsı kahverengiden grimsi kahverengiye; çevresinde sarı hale görülebilir (WSU, Penn State).",
+    "Büyük lekelerde yaprakçıklarda sararma ve erken yaprak dökümü (UC IPM, Penn State).",
+    "Yaprak sapı, sürgün ve meyve kabuğunda da benzer lekeler; erken meyve enfeksiyonu meyve dökümüne yol açabilir (UC IPM, WSU)."
+   ],
+   "treatment": [
+    "Hastalık yere dökülen yapraklarda kışlar; dökülen yaprakları ve meyveleri toplayıp uzaklaştırmak ilkbahardaki bulaşma kaynağını azaltabilir (UC IPM, WSU). UC IPM bu uygulamanın cevizde deneysel olarak test edilmediğini belirtir.",
+    "Uygulanabiliyorsa hastalıklı sürgünleri budayın (WSU).",
+    "Yeni dikimde hassas olduğu bilinen çeşitlerden kaçının (WSU).",
+    "Ağacın gücünü korumak için dengeli bakım ve gübreleme (Penn State).",
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Kaynaklara göre: tek başına ağaca verdiği doğrudan zarar sınırlı olabilir, ancak tekrarlayan şiddetli yaprak dökümü ağacı zayıflatır (Penn State); erken meyve enfeksiyonu verim kaybına yol açabilir (UC IPM).",
+   "kaynaklar": [
+    {
+     "baslik": "WSU Hortsense — Walnut: Anthracnose (Blotch)",
+     "url": "https://hortsense.cahnrs.wsu.edu/fact-sheet/walnut-anthracnose-blotch/",
+     "erisim": "13.11.2026"
+    },
+    {
+     "baslik": "UC IPM — Walnut Pest Management Guidelines: Anthracnose",
+     "url": "https://ipm.ucanr.edu/agriculture/walnut/anthracnose",
+     "erisim": "13.11.2026"
+    },
+    {
+     "baslik": "Penn State Extension — Walnut Anthracnose",
+     "url": "https://extension.psu.edu/walnut-anthracnose",
+     "erisim": "13.11.2026"
+    }
+   ],
+   "dogrulama": "kaynaklı (sınıf ayrımı doğrulanmadı)"
+  },
+  "Walnut Normal_leaf": {
+   "tr_name": "Sağlıklı ceviz yaprağı",
+   "description": "Model bu görüntüde eğitildiği hastalık sınıflarına ait bir belirti saptamadı. Bu bir model tahminidir, kesin teşhis değildir.",
+   "symptoms": [],
+   "treatment": [
+    "Ağacı düzenli gözlemleyin; şüpheli bir belirti görürseniz bir uzmana danışın."
+   ],
+   "severity": "Yok (model tahmini)",
+   "kaynaklar": [],
+   "dogrulama": "hastalık bilgisi içermez"
+  },
+  "Walnut Shot_hole": {
+   "tr_name": "Ceviz yaprak delikliği (shot hole)",
+   "description": "Bu sınıfın cevizdeki etkeni kaynaklarla doğrulanamadı. 'Shot hole' adıyla bilinen Wilsonomyces carpophilus hastalığı UC IPM'e göre Prunus türlerini (kayısı, şeftali, nektarin, badem, kiraz vb.) etkiler; ceviz bu konukçu listesinde yer almaz. Yaprakta delik görünümünün nedeni bu nedenle bilinmiyor.",
+   "symptoms": [
+    "Yapraklarda delikli görünüm (sınıf adından; etken ve belirtiler kaynakla doğrulanmadı)."
+   ],
+   "treatment": [
+    "Nedeni belirlenmeden ilaçlama yapmayın.",
+    "Teşhis için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına/laboratuvarına başvurun."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [
+    {
+     "baslik": "UC IPM — Shot Hole, or Coryneum Blight",
+     "url": "https://ipm.ucanr.edu/PMG/GARDEN/FRUIT/DISEASE/shothole.html",
+     "erisim": "13.11.2026"
+    }
+   ],
+   "dogrulama": "doğrulanmadı (etken bulunamadı)"
+  },
+  "Walnut leaf gall mite": {
+   "tr_name": "Ceviz yaprak gal (keçe) akarı",
+   "description": "Aceria erinea adlı çok küçük bir eriyofit akarın yapraklarda oluşturduğu gal (kabarcık) belirtisidir; akarlar yaprak alt yüzündeki tüylü dokuda yaşar ve beslenir (RHS).",
+   "symptoms": [
+    "Yaprak üst yüzünde damarlar arasında parlak, sarımsı yeşil kabarcıklar (RHS).",
+    "Kabarcıkların altında, yaprak alt yüzünde yoğun, çoğunlukla beyaz kısa tüylerden oluşan keçemsi örtü (RHS).",
+    "Yapraklarda şekil bozukluğu (RHS)."
+   ],
+   "treatment": [
+    "Genellikle müdahale gerekmez; az sayıda yaprak etkilenmişse bu yapraklar/sürgünler kesilip uzaklaştırılabilir (RHS).",
+    "Çok sayıda yaprak etkilenmişse yaprakları koparmak ağaca zarar verir; durum tolere edilmelidir (RHS).",
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Kaynağa göre düşük: yaprak şekil bozukluğu dışında meyveyi ve ağaç sağlığını etkilemez (RHS).",
+   "kaynaklar": [
+    {
+     "baslik": "RHS — Walnut blister mite",
+     "url": "https://rhs.org.uk/biodiversity/walnut-blister-mite",
+     "erisim": "13.11.2026"
+    }
+   ],
+   "dogrulama": "kaynaklı"
+  },
+  "lokat Leaf_spot": {
+   "tr_name": "Yenidünya – Leaf_spot",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "persimmons Brown_spot": {
+   "tr_name": "Hurma – Brown_spot",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "tomato Fusarium Wilt": {
+   "tr_name": "Domates – Fusarium Wilt",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "tomato spider mites": {
+   "tr_name": "Domates – spider mites",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "tomato verticillium wilt": {
+   "tr_name": "Domates – verticillium wilt",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "tomato_bacterial_spot": {
+   "tr_name": "Domates – bacterial_spot",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "tomato_early_blight": {
+   "tr_name": "Domates – early_blight",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "tomato_healthy_leaf": {
+   "tr_name": "Domates – healthy_leaf",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "tomato_late_blight": {
+   "tr_name": "Domates – late_blight",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "tomato_leaf_curl": {
+   "tr_name": "Domates – leaf_curl",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "tomato_leaf_miner": {
+   "tr_name": "Domates – leaf_miner",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "tomato_leaf_mold": {
+   "tr_name": "Domates – leaf_mold",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  },
+  "tomato_septoria_leaf": {
+   "tr_name": "Domates – septoria_leaf",
+   "description": "Bilgi henüz doğrulanmadı.",
+   "symptoms": [],
+   "treatment": [
+    "İlaçlama gerekip gerekmediği, ürün ve zamanlama için yerel il/ilçe tarım ve orman müdürlüğüne veya bir bitki koruma uzmanına danışın."
+   ],
+   "severity": "Doğrulanmadı",
+   "kaynaklar": [],
+   "dogrulama": "doğrulanmadı"
+  }
+ }
+}
