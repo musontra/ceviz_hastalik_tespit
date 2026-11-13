@@ -25,7 +25,9 @@ MODEL_DIR = os.path.join(BASE_DIR, "models")
 MODEL_PATH = os.path.join(MODEL_DIR, "efficientnet_52_v4.pth")
 CLASS_NAMES_PATH = os.path.join(MODEL_DIR, "class_names_52.json")
 PLANT_MAP_PATH = os.path.join(MODEL_DIR, "plant_map.json")
-GATE_FILE = os.environ.get("GATE_FILE", "gate_v2.pth")
+# Varsayılan: eski 12 bitkilik gate. gate_v2 ceviz çeşidi setinde kabulü düşürdüğü için Faz 2 kuralıyla seçilmedi
+# (analysis/faz3/faz2_gate.md); GATE_FILE=gate_v2.pth ile değiştirilebilir.
+GATE_FILE = os.environ.get("GATE_FILE", "gate_12_v4.pth")
 GATE_MODEL_PATH = os.path.join(MODEL_DIR, GATE_FILE)
 GATE_CLASS_NAMES_PATH = os.path.join(MODEL_DIR, "gate_class_names_v2.json")
 DISEASE_INFO_PATH = os.path.join(BASE_DIR, "disease_info.json")
