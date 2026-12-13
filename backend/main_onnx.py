@@ -1,12 +1,15 @@
 """ONNX Runtime ile aynı API (torch içe aktarılmaz; düşük bellek seçeneği).
 
 Çalıştırma: uvicorn main_onnx:app   (PyTorch yolu main.py olarak aynen duruyor)
-Modeller: models/efficientnet_52_v4.onnx, models/<GATE_FILE> (varsayılan gate_12_v4.onnx).
+Modeller: models/efficientnet_52_v4.onnx, models/<GATE_FILE> (varsayılan gate_v2.onnx).
 Ön işleme main.py ile aynı: Resize((224,224)) bilineer + ImageNet normalize. Yanıt şeması main.py ile aynıdır.
+İki aşamalı güvenilir tespit (gate → görüntü kalitesi → belirsizlik): guvenilirlik.py, eşikler models/guvenilirlik.json.
 """
+import hashlib
 import io
 import json
 import os
+import time
 from typing import Dict, List, Optional
 
 import numpy as np
@@ -16,12 +19,18 @@ from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 from pydantic import BaseModel
 
+import guvenilirlik as gv
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_DIR = os.path.join(BASE_DIR, "models")
 MODEL_PATH = os.path.join(MODEL_DIR, "efficientnet_52_v4.onnx")
-GATE_FILE = os.environ.get("GATE_FILE", "gate_12_v4.onnx")
+# Varsayılan gate_v2 (FAZ 10): eski gate desteklenmeyen türleri ayıramıyordu (analysis/faz3/faz2_gate.md);
+# eşik v4 val'de %99 doğru kabul (analysis/faz10). GATE_FILE=gate_12_v4.onnx ile eski gate seçilebilir (eşik %50).
+GATE_FILE = os.environ.get("GATE_FILE", "gate_v2.onnx")
 GATE_MODEL_PATH = os.path.join(MODEL_DIR, GATE_FILE)
-IMG_SIZE, TOP_K, GATE_THRESHOLD = 224, 5, 50.0
+CFG = gv.load_config(os.path.join(MODEL_DIR, "guvenilirlik.json"))
+IMG_SIZE, TOP_K = 224, 5
+GATE_THRESHOLD = gv.gate_threshold(CFG, GATE_FILE)
 PLANT_WARN_THRESHOLD = 0.70   # bitki uyumsuzluğu uyarısı; v4 val'den (analysis/faz6/faz6_bitki_uyari.md, t = 0,7008)
 MEAN = np.array([0.485, 0.456, 0.406], np.float32)
 STD = np.array([0.229, 0.224, 0.225], np.float32)
@@ -54,6 +63,15 @@ def resolve_plant(name: Optional[str]) -> Optional[str]:
         raise HTTPException(status_code=400, detail={"message": f"Geçersiz bitki adı: {name}", "valid_plants": VALID_PLANTS})
     return key
 
+def file_version(path: str) -> str:
+    """Model sürümü = dosya adı + SHA256'nın ilk 12 hanesi (yanıtta ve /health'te raporlanır)."""
+    if not os.path.exists(path):
+        return "yok"
+    with open(path, "rb") as f:
+        return f"{os.path.basename(path)} (sha256 {hashlib.sha256(f.read()).hexdigest()[:12]})"
+
+
+MODEL_VERSION, GATE_VERSION = file_version(MODEL_PATH), file_version(GATE_MODEL_PATH)
 session = ort.InferenceSession(MODEL_PATH, providers=["CPUExecutionProvider"])
 gate_session = (ort.InferenceSession(GATE_MODEL_PATH, providers=["CPUExecutionProvider"])
                 if os.path.exists(GATE_MODEL_PATH) else None)
@@ -93,11 +111,19 @@ class PredictionResponse(BaseModel):
     is_walnut_leaf: bool
     plant_filter: Optional[str] = None
     plant_warning: bool = False
+    status: str = "ok"                    # "ok" = kesin sonuç; "retake" = belirsiz, yeniden çekin
+    retake_reason: Optional[str] = None   # "uncertain"
+    message: Optional[str] = None
+    quality: Optional[dict] = None        # {"blur_score", "brightness"}
+    model_version: str = ""
+    gate_version: str = ""
+    preprocessing: str = gv.PREPROCESSING
+    processing_ms: float = 0.0            # sunucu içi süre (görüntü okunduktan yanıta kadar)
+    disclaimer: str = gv.DISCLAIMER
 
 
 def preprocess(image: Image.Image) -> np.ndarray:
-    a = np.asarray(image.convert("RGB").resize((IMG_SIZE, IMG_SIZE), Image.BILINEAR), dtype=np.float32) / 255.0
-    return ((a - MEAN) / STD).transpose(2, 0, 1)[None].astype(np.float32)
+    return gv.normalize(gv.resize224(image))
 
 
 def softmax(z: np.ndarray) -> np.ndarray:
@@ -156,6 +182,32 @@ def build_response(probs: np.ndarray, gate_conf: float, plant_filter: Optional[s
     )
 
 
+def run_pipeline(img: np.ndarray, plant_key: Optional[str], t0: float) -> PredictionResponse:
+    """gate → kalite → sınıflandırıcı → belirsizlik (guvenilirlik.py karar sırası)."""
+    x = gv.normalize(img)
+    gate_conf = run_gate(x)
+    q = gv.quality(img)
+    if gate_conf < GATE_THRESHOLD:
+        raise HTTPException(status_code=422, detail={
+            "reason": "unsupported", "retake": True,
+            "message": "Görüntüde desteklenen bir bitki yaprağı tespit edilemedi. Lütfen desteklenen bitkilerden "
+                       "birinin yaprağını net biçimde çekin.",
+            "gate_confidence": gate_conf, "is_supported_leaf": False, "supported_plants": SUPPORTED_PLANTS})
+    problem = gv.quality_problem(q, CFG)
+    if problem is not None:
+        raise HTTPException(status_code=422, detail={
+            "reason": "quality", "problem": problem, "retake": True, "message": gv.RETAKE_MESSAGES[problem],
+            "quality": q, "gate_confidence": gate_conf, "is_supported_leaf": True})
+    logits = session.run(None, {"input": x})[0][0]
+    probs = class_probs(logits, plant_key)
+    resp = build_response(probs, gate_conf, plant_key, plant_warning(logits, plant_key))
+    extra = {"quality": q, "model_version": MODEL_VERSION, "gate_version": GATE_VERSION}
+    if gv.is_uncertain(float(probs.max()), plant_key is not None, CFG):
+        extra.update(status="retake", retake_reason="uncertain", message=gv.RETAKE_MESSAGES["uncertain"])
+    extra["processing_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+    return resp.model_copy(update=extra)
+
+
 @app.get("/")
 def root():
     return {"message": "Bitki Yaprağı Hastalık Tespiti API (ONNX)", "version": "2.0.0-onnx", "status": "active", "device": "cpu"}
@@ -165,7 +217,9 @@ def root():
 def health():
     return {"status": "healthy", "model": "EfficientNet-B0 (52 sınıf, models/v4 seed 42) — ONNX Runtime",
             "classes": len(CLASS_NAMES), "plants": SUPPORTED_PLANTS, "gate_enabled": gate_session is not None,
-            "gate_file": GATE_FILE, "gate_threshold": GATE_THRESHOLD}
+            "gate_file": GATE_FILE, "gate_threshold": GATE_THRESHOLD, "model_version": MODEL_VERSION,
+            "gate_version": GATE_VERSION, "preprocessing": gv.PREPROCESSING,
+            "thresholds": {"kalite": CFG["kalite"], "guven": CFG["guven"]}}
 
 
 @app.get("/plants")
@@ -180,18 +234,12 @@ async def predict(file: UploadFile = File(...), plant: Optional[str] = Form(None
     if ct and ct != "application/octet-stream" and not ct.startswith("image/"):
         raise HTTPException(status_code=400, detail="Lütfen bir görüntü dosyası gönderin.")
     try:
-        x = preprocess(Image.open(io.BytesIO(await file.read())))
+        img = gv.resize224(Image.open(io.BytesIO(await file.read())))
     except Exception:
         raise HTTPException(status_code=400, detail="Görüntü okunamadı.")
+    t0 = time.perf_counter()
     try:
-        gate_conf = run_gate(x)
-        if gate_conf < GATE_THRESHOLD:
-            raise HTTPException(status_code=422, detail={
-                "message": "Görüntüde desteklenen bir bitki yaprağı tespit edilemedi. Lütfen desteklenen bitkilerden "
-                           "birinin yaprağını net biçimde çekin.",
-                "gate_confidence": gate_conf, "is_supported_leaf": False, "supported_plants": SUPPORTED_PLANTS})
-        logits = session.run(None, {"input": x})[0][0]
-        return build_response(class_probs(logits, plant_key), gate_conf, plant_key, plant_warning(logits, plant_key))
+        return run_pipeline(img, plant_key, t0)
     except HTTPException:
         raise
     except Exception as e:

@@ -4,4 +4,7 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Yalnız debug: yerel ağdaki sunucuya (http://<bilgisayar-ip>:8000) cihazdan test için düz HTTP izni.
+         Release derlemesi bu dosyayı kullanmaz; Render adresi HTTPS'tir. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>

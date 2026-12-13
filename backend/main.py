@@ -5,10 +5,14 @@ Aşama 2 — 52 sınıflı EfficientNet-B0 (models/v4, seed 42): sınıf + bitki
 Hastalık bilgisi: disease_info.json (kaynaklı; doğrulanmamış sınıflar açıkça işaretli).
 Yanıt alanları eski sürümle geri uyumludur; yeni alanlar: plant, plant_confidence, gate_confidence,
 is_supported_leaf, top5, is_healthy, info_verified, sources.
+FAZ 10: iki aşamalı güvenilir tespit (gate → görüntü kalitesi → belirsizlik), guvenilirlik.py; yeni alanlar status,
+retake_reason, message, quality, model_version, gate_version, preprocessing, processing_ms, disclaimer.
 """
+import hashlib
 import io
 import json
 import os
+import time
 from typing import Dict, List, Optional
 
 import torch
@@ -17,7 +21,9 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 from pydantic import BaseModel
-from torchvision import models, transforms
+from torchvision import models
+
+import guvenilirlik as gv
 
 # ─── AYARLAR ────────────────────────────────────────────────────────────────
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -25,16 +31,17 @@ MODEL_DIR = os.path.join(BASE_DIR, "models")
 MODEL_PATH = os.path.join(MODEL_DIR, "efficientnet_52_v4.pth")
 CLASS_NAMES_PATH = os.path.join(MODEL_DIR, "class_names_52.json")
 PLANT_MAP_PATH = os.path.join(MODEL_DIR, "plant_map.json")
-# Varsayılan: eski 12 bitkilik gate. gate_v2 ceviz çeşidi setinde kabulü düşürdüğü için Faz 2 kuralıyla seçilmedi
-# (analysis/faz3/faz2_gate.md); GATE_FILE=gate_v2.pth ile değiştirilebilir.
-GATE_FILE = os.environ.get("GATE_FILE", "gate_12_v4.pth")
+# Varsayılan gate_v2 (FAZ 10): eski gate desteklenmeyen türleri ayıramıyordu (analysis/faz3/faz2_gate.md);
+# eşik v4 val'de %99 doğru kabul (analysis/faz10). GATE_FILE=gate_12_v4.pth ile eski gate seçilebilir (eşik %50).
+GATE_FILE = os.environ.get("GATE_FILE", "gate_v2.pth")
 GATE_MODEL_PATH = os.path.join(MODEL_DIR, GATE_FILE)
 GATE_CLASS_NAMES_PATH = os.path.join(MODEL_DIR, "gate_class_names_v2.json")
 DISEASE_INFO_PATH = os.path.join(BASE_DIR, "disease_info.json")
 
 IMG_SIZE = 224
 TOP_K = 5
-GATE_THRESHOLD = 50.0   # p(plant_leaf) %; argmax eşiği (analysis/faz3/KARARLAR.md K20)
+CFG = gv.load_config(os.path.join(MODEL_DIR, "guvenilirlik.json"))
+GATE_THRESHOLD = gv.gate_threshold(CFG, GATE_FILE)   # p(plant_leaf) %; gate_v2: v4 val %99 doğru kabul
 PLANT_WARN_THRESHOLD = 0.70   # bitki uyumsuzluğu uyarısı; v4 val'den (analysis/faz6/faz6_bitki_uyari.md, t = 0,7008)
 # Windows'ta CUDA_VISIBLE_DEVICES="" iken is_available() True, device_count() 0 dönebiliyor; ikisi de kontrol edilir.
 DEVICE = torch.device("cuda" if torch.cuda.is_available() and torch.cuda.device_count() > 0 else "cpu")
@@ -104,11 +111,17 @@ else:
     print(f"UYARI: gate modeli bulunamadı ({GATE_MODEL_PATH}); 1. aşama devre dışı.")
 print(f"Modeller yüklendi. Cihaz: {DEVICE}")
 
-transform = transforms.Compose([
-    transforms.Resize((IMG_SIZE, IMG_SIZE)),
-    transforms.ToTensor(),
-    transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
-])
+
+
+def file_version(path: str) -> str:
+    """Model sürümü = dosya adı + SHA256'nın ilk 12 hanesi (yanıtta ve /health'te raporlanır)."""
+    if not os.path.exists(path):
+        return "yok"
+    with open(path, "rb") as f:
+        return f"{os.path.basename(path)} (sha256 {hashlib.sha256(f.read()).hexdigest()[:12]})"
+
+
+MODEL_VERSION, GATE_VERSION = file_version(MODEL_PATH), file_version(GATE_MODEL_PATH)
 
 # ─── FASTAPI ─────────────────────────────────────────────────────────────────
 app = FastAPI(
@@ -147,6 +160,15 @@ class PredictionResponse(BaseModel):
     is_walnut_leaf: bool   # eski sürümle geri uyum (= plant == ceviz)
     plant_filter: Optional[str] = None   # istekte bitki seçildiyse plant_map anahtarı
     plant_warning: bool = False          # seçilen bitkinin maskesiz toplam olasılığı < PLANT_WARN_THRESHOLD
+    status: str = "ok"                    # "ok" = kesin sonuç; "retake" = belirsiz, yeniden çekin
+    retake_reason: Optional[str] = None   # "uncertain"
+    message: Optional[str] = None
+    quality: Optional[dict] = None        # {"blur_score", "brightness"}
+    model_version: str = ""
+    gate_version: str = ""
+    preprocessing: str = gv.PREPROCESSING
+    processing_ms: float = 0.0            # sunucu içi süre (görüntü okunduktan yanıta kadar)
+    disclaimer: str = gv.DISCLAIMER
 
 
 def class_info(key: str) -> dict:
@@ -195,6 +217,33 @@ def build_response(probs: torch.Tensor, gate_conf: float, plant_filter: Optional
     )
 
 
+def run_pipeline(img, plant_key: Optional[str], t0: float) -> PredictionResponse:
+    """gate → kalite → sınıflandırıcı → belirsizlik (guvenilirlik.py karar sırası; main_onnx.py ile aynı)."""
+    x = torch.from_numpy(gv.normalize(img)).to(DEVICE)
+    gate_conf = run_gate(x)
+    q = gv.quality(img)
+    if gate_conf < GATE_THRESHOLD:
+        raise HTTPException(status_code=422, detail={
+            "reason": "unsupported", "retake": True,
+            "message": "Görüntüde desteklenen bir bitki yaprağı tespit edilemedi. Lütfen desteklenen bitkilerden "
+                       "birinin yaprağını net biçimde çekin.",
+            "gate_confidence": gate_conf, "is_supported_leaf": False, "supported_plants": SUPPORTED_PLANTS})
+    problem = gv.quality_problem(q, CFG)
+    if problem is not None:
+        raise HTTPException(status_code=422, detail={
+            "reason": "quality", "problem": problem, "retake": True, "message": gv.RETAKE_MESSAGES[problem],
+            "quality": q, "gate_confidence": gate_conf, "is_supported_leaf": True})
+    with torch.no_grad():
+        logits = model(x)[0]
+    probs = class_probs(logits, plant_key)
+    resp = build_response(probs, gate_conf, plant_key, plant_warning(logits, plant_key))
+    extra = {"quality": q, "model_version": MODEL_VERSION, "gate_version": GATE_VERSION}
+    if gv.is_uncertain(float(probs.max().item()), plant_key is not None, CFG):
+        extra.update(status="retake", retake_reason="uncertain", message=gv.RETAKE_MESSAGES["uncertain"])
+    extra["processing_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+    return resp.model_copy(update=extra)
+
+
 @app.get("/")
 def root():
     return {"message": "Bitki Yaprağı Hastalık Tespiti API", "version": "2.0.0", "status": "active", "device": str(DEVICE)}
@@ -204,7 +253,8 @@ def root():
 def health():
     return {"status": "healthy", "model": "EfficientNet-B0 (52 sınıf, models/v4 seed 42)", "classes": len(CLASS_NAMES),
             "plants": SUPPORTED_PLANTS, "gate_enabled": gate_model is not None, "gate_file": GATE_FILE,
-            "gate_threshold": GATE_THRESHOLD}
+            "gate_threshold": GATE_THRESHOLD, "model_version": MODEL_VERSION, "gate_version": GATE_VERSION,
+            "preprocessing": gv.PREPROCESSING, "thresholds": {"kalite": CFG["kalite"], "guven": CFG["guven"]}}
 
 
 @app.get("/plants")
@@ -219,20 +269,12 @@ async def predict(file: UploadFile = File(...), plant: Optional[str] = Form(None
     if ct and ct != "application/octet-stream" and not ct.startswith("image/"):
         raise HTTPException(status_code=400, detail="Lütfen bir görüntü dosyası gönderin.")
     try:
-        image = Image.open(io.BytesIO(await file.read())).convert("RGB")
+        img = gv.resize224(Image.open(io.BytesIO(await file.read())))
     except Exception:
         raise HTTPException(status_code=400, detail="Görüntü okunamadı.")
+    t0 = time.perf_counter()
     try:
-        x = transform(image).unsqueeze(0).to(DEVICE)
-        gate_conf = run_gate(x)
-        if gate_conf < GATE_THRESHOLD:
-            raise HTTPException(status_code=422, detail={
-                "message": "Görüntüde desteklenen bir bitki yaprağı tespit edilemedi. Lütfen desteklenen bitkilerden "
-                           "birinin yaprağını net biçimde çekin.",
-                "gate_confidence": gate_conf, "is_supported_leaf": False, "supported_plants": SUPPORTED_PLANTS})
-        with torch.no_grad():
-            logits = model(x)[0]
-        return build_response(class_probs(logits, plant_key), gate_conf, plant_key, plant_warning(logits, plant_key))
+        return run_pipeline(img, plant_key, t0)
     except HTTPException:
         raise
     except Exception as e:

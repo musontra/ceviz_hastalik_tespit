@@ -1,0 +1,24 @@
+{
+ "aciklama": "İki aşamalı güvenilir tespit eşikleri. Hepsi v4 val (7.845 görüntü) üzerinde seçildi; test verisinde değiştirilmedi. Kaynak: analysis/faz10/b_guvenilir.json, d_esikler.json.",
+ "gate": {
+  "gate_v2": {
+   "esik_yuzde": 61.2859,
+   "secim": "v4 val'de %99 doğru kabul"
+  },
+  "gate_12_v4": {
+   "esik_yuzde": 50.0,
+   "secim": "argmax (Faz 3 K20)"
+  }
+ },
+ "kalite": {
+  "bulaniklik_min": 79.62,
+  "parlaklik_min": 80.0,
+  "parlaklik_max": 189.98,
+  "secim": "v4 val: Laplace varyansı %1. yüzdelik; ortalama parlaklık %0,5 ve %99,5. yüzdelikler"
+ },
+ "guven": {
+  "bitki_secilmedi": 0.9377,
+  "bitki_secili": 0.9199,
+  "secim": "v4 val'de kabul edilen tahminlerde doğruluk ≥ %95 olan en küçük en-yüksek-olasılık eşiği"
+ }
+}

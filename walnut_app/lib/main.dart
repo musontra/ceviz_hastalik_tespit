@@ -1,16 +1,14 @@
-import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'api_yanit.dart';
+
 void main() {
   runApp(const WalnutApp());
 }
-
-// ─── API URL ─────────────────────────────────────────────────────────────────
-const String apiUrl = "https://walnut-disease-api.onrender.com/predict";
 
 // ─── TEMA ────────────────────────────────────────────────────────────────────
 class WalnutApp extends StatelessWidget {
@@ -47,6 +45,9 @@ class _HomePageState extends State<HomePage> {
   bool _isLoading = false;
   Map<String, dynamic>? _result;
   String? _errorMessage;
+  bool _errorIsWarning =
+      false; // turuncu uyarı (yeniden çek / desteklenmeyen) mı, kırmızı hata mı
+  int? _totalMs; // uçtan uca süre (istek gönderildi → yanıt alındı), ms
   String? _selectedPlant; // null = otomatik (bitki seçimi yok)
 
   // Backend /plants anahtarları (plant_map.json "bitki") ve Türkçe adları
@@ -109,8 +110,10 @@ class _HomePageState extends State<HomePage> {
       _isLoading = true;
       _errorMessage = null;
       _result = null;
+      _totalMs = null;
     });
 
+    final stopwatch = Stopwatch()..start();
     try {
       final request = http.MultipartRequest('POST', Uri.parse(apiUrl));
       request.files.add(
@@ -128,31 +131,26 @@ class _HomePageState extends State<HomePage> {
         const Duration(seconds: 120),
       );
       final responseBody = await response.stream.bytesToString();
-
-      if (response.statusCode == 200) {
-        setState(() {
-          _result = jsonDecode(responseBody);
-          _isLoading = false;
-        });
-      } else if (response.statusCode == 422) {
-        setState(() {
-          _errorMessage = _rejectMessage(responseBody);
-          _isLoading = false;
-        });
-      } else {
-        setState(() {
-          _errorMessage = "Bir hata oluştu. Lütfen tekrar deneyin.";
-          _isLoading = false;
-        });
-      }
+      stopwatch.stop();
+      _show(yanitiCoz(response.statusCode, responseBody), stopwatch);
     } catch (e) {
-      setState(() {
-        _errorMessage =
-            "Bağlantı kurulamadı. Sunucu uyanıyor olabilir; lütfen birkaç saniye "
-            "sonra tekrar deneyin veya internet bağlantınızı kontrol edin.";
-        _isLoading = false;
-      });
+      stopwatch.stop();
+      _show(agHatasiniCoz(e), stopwatch);
     }
+  }
+
+  void _show(ApiSonucu sonuc, Stopwatch stopwatch) {
+    if (!mounted) return;
+    setState(() {
+      _isLoading = false;
+      _totalMs = stopwatch.elapsedMilliseconds;
+      if (sonuc.veri != null) {
+        _result = sonuc.veri;
+      } else {
+        _errorMessage = sonuc.mesaj;
+        _errorIsWarning = sonuc.uyariMi;
+      }
+    });
   }
 
   @override
@@ -325,7 +323,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildErrorCard() {
-    final bool isWarning = _errorMessage!.contains('tespit edilemedi');
+    final bool isWarning = _errorIsWarning;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -361,12 +359,16 @@ class _HomePageState extends State<HomePage> {
     final bool isHealthy =
         result['is_healthy'] ?? result['disease_key'] == 'Walnut_Normal';
     final String? plant = result['plant'];
-    final List predictions = result['top5'] ??
-        (result['all_predictions'] as Map)
-            .entries
+    final List predictions =
+        result['top5'] ??
+        (result['all_predictions'] as Map).entries
             .map((e) => {'name': e.key, 'confidence': e.value})
             .toList();
     final double confidence = result['confidence'].toDouble();
+    final bool isRetake = result['status'] == 'retake';
+    final Color headerColor = isRetake
+        ? const Color(0xFFEF6C00)
+        : (isHealthy ? const Color(0xFF4CAF50) : const Color(0xFFE53935));
 
     return Container(
       decoration: BoxDecoration(
@@ -387,9 +389,7 @@ class _HomePageState extends State<HomePage> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: isHealthy
-                  ? const Color(0xFF4CAF50)
-                  : const Color(0xFFE53935),
+              color: headerColor,
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(16),
                 topRight: Radius.circular(16),
@@ -398,7 +398,11 @@ class _HomePageState extends State<HomePage> {
             child: Row(
               children: [
                 Icon(
-                  isHealthy ? Icons.check_circle : Icons.warning_amber_rounded,
+                  isRetake
+                      ? Icons.camera_alt_outlined
+                      : (isHealthy
+                            ? Icons.check_circle
+                            : Icons.warning_amber_rounded),
                   color: Colors.white,
                   size: 28,
                 ),
@@ -408,7 +412,9 @@ class _HomePageState extends State<HomePage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        result['disease_name'],
+                        isRetake
+                            ? 'Sonuç belirsiz — yeniden çekin'
+                            : result['disease_name'],
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 18,
@@ -433,24 +439,25 @@ class _HomePageState extends State<HomePage> {
                     ],
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    result['severity'],
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
+                if (!isRetake)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      result['severity'],
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),
@@ -489,43 +496,56 @@ class _HomePageState extends State<HomePage> {
                   ),
                   const SizedBox(height: 12),
                 ],
-                Text(
-                  result['description'],
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: Color(0xFF555555),
+                if (isRetake) ...[
+                  Text(
+                    (result['message'] ?? '').toString(),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF6D4C41),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
+                  const SizedBox(height: 16),
+                ] else ...[
+                  Text(
+                    result['description'],
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF555555),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
 
-                if ((result['symptoms'] as List).isNotEmpty) ...[
+                  if ((result['symptoms'] as List).isNotEmpty) ...[
+                    _buildSectionTitle(
+                      Icons.info_outline,
+                      'Belirtiler',
+                      Colors.orange,
+                    ),
+                    const SizedBox(height: 8),
+                    ...(result['symptoms'] as List).map(
+                      (s) => _buildListItem(s, Colors.orange),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+
                   _buildSectionTitle(
-                    Icons.info_outline,
-                    'Belirtiler',
-                    Colors.orange,
+                    Icons.medical_services_outlined,
+                    'Öneriler',
+                    const Color(0xFF4CAF50),
                   ),
                   const SizedBox(height: 8),
-                  ...(result['symptoms'] as List).map(
-                    (s) => _buildListItem(s, Colors.orange),
+                  ...(result['treatment'] as List).map(
+                    (t) => _buildListItem(t, const Color(0xFF4CAF50)),
                   ),
+
                   const SizedBox(height: 16),
                 ],
 
                 _buildSectionTitle(
-                  Icons.medical_services_outlined,
-                  'Öneriler',
-                  const Color(0xFF4CAF50),
-                ),
-                const SizedBox(height: 8),
-                ...(result['treatment'] as List).map(
-                  (t) => _buildListItem(t, const Color(0xFF4CAF50)),
-                ),
-
-                const SizedBox(height: 16),
-
-                _buildSectionTitle(
                   Icons.bar_chart,
-                  'En Olası Tahminler',
+                  isRetake
+                      ? 'Olası tahminler (kesin değil)'
+                      : 'En Olası Tahminler',
                   Colors.blue,
                 ),
                 const SizedBox(height: 8),
@@ -535,6 +555,8 @@ class _HomePageState extends State<HomePage> {
                     (p['confidence'] as num).toDouble(),
                   ),
                 ),
+                const SizedBox(height: 16),
+                _buildFooter(result),
               ],
             ),
           ),
@@ -543,15 +565,29 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  String _rejectMessage(String body) {
-    try {
-      final detail = jsonDecode(body)['detail'];
-      if (detail is Map && detail['message'] != null) {
-        return detail['message'].toString();
-      }
-    } catch (_) {}
-    return "Desteklenen bir bitki yaprağı tespit edilemedi. "
-        "Lütfen yaprağı net biçimde çekin.";
+  /// Uyarı + model sürümü + süre (hocanın istediği kayıt alanları).
+  Widget _buildFooter(Map<String, dynamic> result) {
+    const small = TextStyle(fontSize: 11, color: Color(0xFF777777));
+    final serverMs = result['processing_ms'];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          (result['disclaimer'] ??
+                  'Bu sonuç bir ön değerlendirmedir, kesin tanı değildir.')
+              .toString(),
+          style: const TextStyle(fontSize: 12, color: Color(0xFF6D4C41)),
+        ),
+        const SizedBox(height: 6),
+        if (result['model_version'] != null)
+          Text('Model: ${result['model_version']}', style: small),
+        Text(
+          'Süre: ${_totalMs ?? '-'} ms uçtan uca'
+          '${serverMs != null ? ' (sunucu içi $serverMs ms)' : ''}',
+          style: small,
+        ),
+      ],
+    );
   }
 
   Widget _buildSectionTitle(IconData icon, String title, Color color) {
