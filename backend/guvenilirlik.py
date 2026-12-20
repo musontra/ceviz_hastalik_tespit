@@ -56,26 +56,45 @@ def normalize(img224: np.ndarray) -> np.ndarray:
     return ((a - MEAN) / STD).transpose(2, 0, 1)[None].astype(np.float32)
 
 
-def laplacian_var(gray: np.ndarray) -> float:
-    """scipy.ndimage.laplace (mode='reflect') ile aynı: 4-komşu Laplace, kenarda simetrik yansıtma; varyans."""
+TILE_GRID = 8      # netlik: 8×8 = 64 kare (224 px'te 28 px)
+TILE_QUANTILE = 90  # kare varyanslarının 90. yüzdeliği (analysis/faz10/k_netlik.json)
+
+
+def laplacian(gray: np.ndarray) -> np.ndarray:
+    """scipy.ndimage.laplace (mode='reflect') ile aynı: 4-komşu Laplace, kenarda simetrik yansıtma."""
     p = np.pad(gray, 1, mode="symmetric")
-    lap = p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:] - 4.0 * gray
-    return float(lap.var())
+    return p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:] - 4.0 * gray
+
+
+def laplacian_var(gray: np.ndarray) -> float:
+    """Tüm görüntünün Laplace varyansı (eski netlik ölçüsü; yalnız karşılaştırma için)."""
+    return float(laplacian(gray).var())
+
+
+def tile_sharpness(gray: np.ndarray) -> float:
+    """Netlik: Laplace 8×8 kareye bölünür, kare varyanslarının 90. yüzdeliği.
+    Düz zemindeki net yaprak cezalandırılmaz; bulanık görüntüde bütün kareler düşük kalır."""
+    lap = laplacian(gray)
+    s = lap.shape[0] // TILE_GRID
+    n = s * TILE_GRID
+    tiles = lap[:n, :n].reshape(TILE_GRID, s, TILE_GRID, s).transpose(0, 2, 1, 3).reshape(TILE_GRID * TILE_GRID, -1)
+    return float(np.percentile(tiles.var(1), TILE_QUANTILE))
 
 
 def quality(img224: np.ndarray) -> dict:
     g = img224.astype(np.float32) @ GRAY
-    return {"blur_score": round(laplacian_var(g), 2), "brightness": round(float(g.mean()), 2)}
+    return {"blur_score": round(tile_sharpness(g), 2), "brightness": round(float(g.mean()), 2)}
 
 
 def quality_problem(q: dict, cfg: dict) -> Optional[str]:
+    """Önce pozlama, sonra netlik: karanlık görüntü "bulanık" değil "karanlık" mesajı alır (ret kümesi aynı)."""
     k = cfg["kalite"]
-    if q["blur_score"] < k["bulaniklik_min"]:
-        return "blur"
     if q["brightness"] < k["parlaklik_min"]:
         return "dark"
     if q["brightness"] > k["parlaklik_max"]:
         return "bright"
+    if q["blur_score"] < k["bulaniklik_min"]:
+        return "blur"
     return None
 
 

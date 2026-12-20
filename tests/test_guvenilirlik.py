@@ -13,7 +13,7 @@ sys.path.insert(0, str(BACKEND))
 import guvenilirlik as gv  # noqa: E402
 
 CFG = {"gate": {"gate_v2": {"esik_yuzde": 61.2859}},
-       "kalite": {"bulaniklik_min": 79.62, "parlaklik_min": 80.0, "parlaklik_max": 189.98},
+       "kalite": {"bulaniklik_min": 217.15, "parlaklik_min": 80.0, "parlaklik_max": 189.98},
        "guven": {"bitki_secilmedi": 0.9377, "bitki_secili": 0.9}}
 LEAF_DIR = Path(r"C:\Users\Mert Ali\Downloads\PlantCity A Comprehensive Image Based on Multi Cro"
                 r"\PlantCity A Comprehensive Image Based on Multi Cro\Images\test\test\Walnut Normal_leaf")
@@ -28,6 +28,29 @@ def test_laplacian_matches_scipy_reflect():
     ndimage = pytest.importorskip("scipy.ndimage")
     g = np.random.default_rng(1).random((224, 224)).astype(np.float32) * 255
     assert gv.laplacian_var(g) == pytest.approx(float(ndimage.laplace(g).var()), rel=1e-5)
+
+
+def test_tile_sharpness_matches_analysis_scipy():
+    """Sunucudaki numpy ölçüsü, eşiğin seçildiği analiz betiğindeki (scipy) ölçüyle aynı olmalı."""
+    ndimage = pytest.importorskip("scipy.ndimage")
+    g = np.random.default_rng(2).random((224, 224)).astype(np.float32) * 255
+    lap = ndimage.laplace(g)
+    tiles = lap.reshape(8, 28, 8, 28).transpose(0, 2, 1, 3).reshape(64, -1)
+    assert gv.tile_sharpness(g) == pytest.approx(float(np.percentile(tiles.var(1), 90)), rel=1e-5)
+
+
+def test_sharp_object_on_plain_background_is_not_blurry():
+    """Düz zemin üzerindeki net nesne: eski tüm-görüntü ölçüsü düşük, kare ölçüsü yüksek."""
+    img = np.full((224, 224, 3), 150, np.uint8)
+    img[56:168, 84:140] = _noise_image(seed=3)[56:168, 84:140]
+    g = img.astype(np.float32) @ gv.GRAY
+    assert gv.tile_sharpness(g) > gv.laplacian_var(g)
+    assert gv.quality_problem(gv.quality(img), CFG) is None
+
+
+def test_dark_image_reports_dark_not_blur():
+    dark = (np.asarray(Image.fromarray(_noise_image()).filter(ImageFilter.GaussianBlur(8))) * 0.2).astype(np.uint8)
+    assert gv.quality_problem(gv.quality(dark), CFG) == "dark"
 
 
 def test_quality_detects_blur():

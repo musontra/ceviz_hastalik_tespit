@@ -1,5 +1,5 @@
 {
- "aciklama": "İki aşamalı güvenilir tespit eşikleri. Hepsi v4 val (7.845 görüntü) üzerinde seçildi; test verisinde değiştirilmedi. Kaynak: analysis/faz10/b_guvenilir.json, d_esikler.json.",
+ "aciklama": "İki aşamalı güvenilir tespit eşikleri. Hepsi v4 val (7.845 görüntü) üzerinde seçildi; test verisinde değiştirilmedi. Kaynak: analysis/faz10/b_guvenilir.json, d_esikler.json, k_netlik.json.",
  "gate": {
   "gate_v2": {
    "esik_yuzde": 61.2859,
@@ -11,10 +11,10 @@
   }
  },
  "kalite": {
-  "bulaniklik_min": 79.62,
+  "bulaniklik_min": 217.15,
   "parlaklik_min": 80.0,
   "parlaklik_max": 189.98,
-  "secim": "v4 val: Laplace varyansı %1. yüzdelik; ortalama parlaklık %0,5 ve %99,5. yüzdelikler"
+  "secim": "v4 val: netlik = Laplace'ın 8×8 kare varyanslarının 90. yüzdeliği, eşik %1. yüzdelik (k_netlik.json; eski tüm-görüntü Laplace varyansı 79,62 yerine); ortalama parlaklık %0,5 ve %99,5. yüzdelikler"
  },
  "guven": {
   "bitki_secilmedi": 0.9377,
