@@ -2,7 +2,7 @@
     <!-- Ağ istekleri (API'ye bağlanmak) için gerekli; release derlemesinde de bulunmalı -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="walnut_app"
+        android:label="Bitki Hastalık Tespiti"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

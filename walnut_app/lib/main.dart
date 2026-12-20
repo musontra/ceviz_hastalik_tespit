@@ -11,21 +11,30 @@ void main() {
 }
 
 // ─── TEMA ────────────────────────────────────────────────────────────────────
+const String appTitle = 'Bitki Hastalık Tespiti';
+const Color brandGreen = Color(0xFF2E7D32);
+
 class WalnutApp extends StatelessWidget {
   const WalnutApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Ceviz Hastalık Tespiti',
+      title: appTitle,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF4CAF50),
+          seedColor: brandGreen,
           brightness: Brightness.light,
         ),
         useMaterial3: true,
         fontFamily: 'Roboto',
+        scaffoldBackgroundColor: const Color(0xFFF4F7F4),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        ),
       ),
       home: const HomePage(),
     );
@@ -156,13 +165,20 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
-        title: const Text(
-          '🌿 Ceviz Hastalık Tespiti',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+        centerTitle: true,
+        title: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.eco, size: 22),
+            SizedBox(width: 8),
+            Text(
+              appTitle,
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
+            ),
+          ],
         ),
-        backgroundColor: const Color(0xFF4CAF50),
+        backgroundColor: brandGreen,
         foregroundColor: Colors.white,
         elevation: 0,
       ),
@@ -180,19 +196,17 @@ class _HomePageState extends State<HomePage> {
               children: [
                 Expanded(
                   child: _buildActionButton(
-                    icon: Icons.camera_alt,
+                    icon: Icons.photo_camera_outlined,
                     label: 'Kamera',
-                    color: const Color(0xFF2196F3),
-                    onPressed: _pickFromCamera,
+                    onPressed: _isLoading ? null : _pickFromCamera,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _buildActionButton(
-                    icon: Icons.photo_library,
+                    icon: Icons.photo_library_outlined,
                     label: 'Galeri',
-                    color: const Color(0xFF9C27B0),
-                    onPressed: _pickFromGallery,
+                    onPressed: _isLoading ? null : _pickFromGallery,
                   ),
                 ),
               ],
@@ -204,7 +218,9 @@ class _HomePageState extends State<HomePage> {
               initialValue: _selectedPlant,
               decoration: const InputDecoration(
                 labelText: 'Bitki (isteğe bağlı)',
-                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.local_florist_outlined),
+                helperText:
+                    'Bitkiyi biliyorsanız seçin; sonuç daha isabetli olur.',
               ),
               items: [
                 const DropdownMenuItem<String?>(
@@ -224,34 +240,35 @@ class _HomePageState extends State<HomePage> {
             ),
             const SizedBox(height: 12),
 
-            // Analiz butonu
-            if (_selectedImage != null)
-              ElevatedButton.icon(
-                onPressed: _isLoading ? null : _analyze,
-                icon: _isLoading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : const Icon(Icons.search),
-                label: Text(_isLoading ? 'Analiz ediliyor...' : 'Analiz Et'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF4CAF50),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  textStyle: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+            // Analiz butonu (fotoğraf seçilene kadar pasif)
+            FilledButton.icon(
+              onPressed: (_isLoading || _selectedImage == null)
+                  ? null
+                  : _analyze,
+              icon: _isLoading
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Icon(Icons.search),
+              label: Text(_isLoading ? 'Analiz ediliyor...' : 'Analiz Et'),
+              style: FilledButton.styleFrom(
+                backgroundColor: brandGreen,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                textStyle: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
+            ),
 
             // Hata mesajı
             if (_errorMessage != null) ...[
@@ -263,6 +280,12 @@ class _HomePageState extends State<HomePage> {
             if (_result != null) ...[
               const SizedBox(height: 16),
               _buildResultCard(),
+            ],
+
+            // İlk açılışta çekim ipuçları
+            if (_result == null && _errorMessage == null && !_isLoading) ...[
+              const SizedBox(height: 16),
+              _buildTipsCard(),
             ],
           ],
         ),
@@ -291,11 +314,20 @@ class _HomePageState extends State<HomePage> {
             : Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.eco, size: 72, color: Colors.green.shade200),
+                  Icon(
+                    Icons.add_a_photo_outlined,
+                    size: 64,
+                    color: brandGreen.withValues(alpha: 0.35),
+                  ),
                   const SizedBox(height: 12),
                   Text(
-                    'Ceviz yaprağı fotoğrafı seçin',
-                    style: TextStyle(color: Colors.grey.shade500, fontSize: 16),
+                    'Bir yaprak fotoğrafı çekin veya seçin',
+                    style: TextStyle(color: Colors.grey.shade600, fontSize: 16),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '12 bitki · 52 sınıf',
+                    style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
                   ),
                 ],
               ),
@@ -306,18 +338,52 @@ class _HomePageState extends State<HomePage> {
   Widget _buildActionButton({
     required IconData icon,
     required String label,
-    required Color color,
-    required VoidCallback onPressed,
+    required VoidCallback? onPressed,
   }) {
-    return ElevatedButton.icon(
+    return OutlinedButton.icon(
       onPressed: onPressed,
       icon: Icon(icon),
       label: Text(label),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: color,
-        foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(vertical: 12),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: brandGreen,
+        backgroundColor: Colors.white,
+        side: BorderSide(color: brandGreen.withValues(alpha: 0.5)),
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+
+  Widget _buildTipsCard() {
+    const tips = [
+      'Tek bir yaprağı yakından ve ekranı dolduracak şekilde çekin.',
+      'Telefonu sabit tutun, yaprağa odaklanın.',
+      'Gün ışığında çekin; doğrudan güneş ve karanlıktan kaçının.',
+    ];
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: brandGreen.withValues(alpha: 0.15)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSectionTitle(
+            Icons.tips_and_updates_outlined,
+            'İyi bir sonuç için',
+            brandGreen,
+          ),
+          const SizedBox(height: 8),
+          ...tips.map((t) => _buildListItem(t, brandGreen)),
+          const SizedBox(height: 8),
+          Text(
+            'Sonuçlar ön değerlendirmedir; kesin tanı için ziraat mühendisine danışın.',
+            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+          ),
+        ],
       ),
     );
   }
@@ -367,8 +433,8 @@ class _HomePageState extends State<HomePage> {
     final double confidence = result['confidence'].toDouble();
     final bool isRetake = result['status'] == 'retake';
     final Color headerColor = isRetake
-        ? const Color(0xFFEF6C00)
-        : (isHealthy ? const Color(0xFF4CAF50) : const Color(0xFFE53935));
+        ? const Color(0xFFE65100)
+        : (isHealthy ? brandGreen : const Color(0xFFC62828));
 
     return Container(
       decoration: BoxDecoration(
@@ -423,41 +489,46 @@ class _HomePageState extends State<HomePage> {
                       ),
                       if (plant != null)
                         Text(
-                          'Bitki: $plant (%${result['plant_confidence']})',
+                          'Bitki: $plant (%${(result['plant_confidence'] as num).toStringAsFixed(1)})',
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 13,
                           ),
                         ),
-                      Text(
-                        'Güven: %$confidence',
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 13,
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          'Güven %${confidence.toStringAsFixed(1)}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
+                      if (!isRetake &&
+                          (result['severity'] ?? '').toString().isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            'Önem: ${result['severity']}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
-                if (!isRetake)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      result['severity'],
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
               ],
             ),
           ),
