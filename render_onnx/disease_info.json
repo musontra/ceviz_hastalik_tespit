@@ -11,7 +11,7 @@
  },
  "siniflar": {
   "Apple Brown_spot": {
-   "tr_name": "Elma – Brown_spot",
+   "tr_name": "Elma – kahverengi leke",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -22,7 +22,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Apple Normal": {
-   "tr_name": "Elma – Normal",
+   "tr_name": "Sağlıklı elma yaprağı",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -33,7 +33,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Apple black_spot": {
-   "tr_name": "Elma – black_spot",
+   "tr_name": "Elma – siyah leke",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -44,7 +44,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Apricot Normal": {
-   "tr_name": "Kayısı – Normal",
+   "tr_name": "Sağlıklı kayısı yaprağı",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -55,7 +55,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Apricot blight leaf disease": {
-   "tr_name": "Kayısı – blight leaf disease",
+   "tr_name": "Kayısı – yaprak yanıklığı",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -66,7 +66,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Apricot shot_hole": {
-   "tr_name": "Kayısı – shot_hole",
+   "tr_name": "Kayısı – yaprak delikliği (shot hole)",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -77,7 +77,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Bean Fungal_leaf disease": {
-   "tr_name": "Fasulye – Fungal_leaf disease",
+   "tr_name": "Fasulye – mantar kaynaklı yaprak hastalığı",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -88,7 +88,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Bean Normal leaf": {
-   "tr_name": "Fasulye – Normal leaf",
+   "tr_name": "Sağlıklı fasulye yaprağı",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -99,7 +99,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Bean bean rust image": {
-   "tr_name": "Fasulye – bean rust image",
+   "tr_name": "Fasulye – pas",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -110,7 +110,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Bean shot_hole": {
-   "tr_name": "Fasulye – shot_hole",
+   "tr_name": "Fasulye – yaprak delikliği (shot hole)",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -121,7 +121,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Cherry Leaf Scorch": {
-   "tr_name": "Kiraz – Leaf Scorch",
+   "tr_name": "Kiraz – yaprak kavrulması",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -132,7 +132,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Cherry Normal leaf": {
-   "tr_name": "Kiraz – Normal leaf",
+   "tr_name": "Sağlıklı kiraz yaprağı",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -143,7 +143,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Cherry brown_spot": {
-   "tr_name": "Kiraz – brown_spot",
+   "tr_name": "Kiraz – kahverengi leke",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -154,7 +154,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Cherry purple leaf spot": {
-   "tr_name": "Kiraz – purple leaf spot",
+   "tr_name": "Kiraz – mor yaprak lekesi",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -165,7 +165,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Cherry_shot hole disease": {
-   "tr_name": "Kiraz – shot hole disease",
+   "tr_name": "Kiraz – yaprak delikliği (shot hole)",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -176,7 +176,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Corn Fungal leaf": {
-   "tr_name": "Mısır – Fungal leaf",
+   "tr_name": "Mısır – mantar kaynaklı yaprak hastalığı",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -187,7 +187,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Corn Normal leaf": {
-   "tr_name": "Mısır – Normal leaf",
+   "tr_name": "Sağlıklı mısır yaprağı",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -198,7 +198,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Corn gray leaf spot": {
-   "tr_name": "Mısır – gray leaf spot",
+   "tr_name": "Mısır – gri yaprak lekesi",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -209,7 +209,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Corn holcus_ leaf spot": {
-   "tr_name": "Mısır – holcus_ leaf spot",
+   "tr_name": "Mısır – holcus yaprak lekesi",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -220,7 +220,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Fig Blight_leaf disease": {
-   "tr_name": "Incir – Blight_leaf disease",
+   "tr_name": "İncir – yaprak yanıklığı",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -231,7 +231,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Fig Brown spot": {
-   "tr_name": "Incir – Brown spot",
+   "tr_name": "İncir – kahverengi leke",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -242,7 +242,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Fig normal leaf": {
-   "tr_name": "Incir – normal leaf",
+   "tr_name": "Sağlıklı incir yaprağı",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -253,7 +253,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Fig_rust leaf": {
-   "tr_name": "Incir – rust leaf",
+   "tr_name": "İncir – pas",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -264,7 +264,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Grape Anthracnose leaf": {
-   "tr_name": "Üzüm – Anthracnose leaf",
+   "tr_name": "Üzüm – antraknoz",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -275,7 +275,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Grape Brown spot leaf": {
-   "tr_name": "Üzüm – Brown spot leaf",
+   "tr_name": "Üzüm – kahverengi leke",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -286,7 +286,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Grape Downy mildew leaf": {
-   "tr_name": "Üzüm – Downy mildew leaf",
+   "tr_name": "Üzüm – mildiyö",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -297,7 +297,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Grape Mites_leaf disease": {
-   "tr_name": "Üzüm – Mites_leaf disease",
+   "tr_name": "Üzüm – akar zararı",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -308,7 +308,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Grape Normal_leaf": {
-   "tr_name": "Üzüm – Normal_leaf",
+   "tr_name": "Sağlıklı üzüm yaprağı",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -319,7 +319,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Grape Powdery_mildew leaf": {
-   "tr_name": "Üzüm – Powdery_mildew leaf",
+   "tr_name": "Üzüm – külleme",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -330,7 +330,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Grape shot hole leaf disease": {
-   "tr_name": "Üzüm – shot hole leaf disease",
+   "tr_name": "Üzüm – yaprak delikliği (shot hole)",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -341,7 +341,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Lokat Normal leaf": {
-   "tr_name": "Yenidünya – Normal leaf",
+   "tr_name": "Sağlıklı yenidünya yaprağı",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -352,7 +352,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Pear Black spot _ leaf disease": {
-   "tr_name": "Armut – Black spot _ leaf disease",
+   "tr_name": "Armut – siyah leke",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -363,7 +363,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Pear Normal _leaf": {
-   "tr_name": "Armut – Normal _leaf",
+   "tr_name": "Sağlıklı armut yaprağı",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -374,7 +374,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "Pear fire blight": {
-   "tr_name": "Armut – fire blight",
+   "tr_name": "Armut – ateş yanıklığı",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -511,7 +511,7 @@
    "dogrulama": "kaynaklı"
   },
   "lokat Leaf_spot": {
-   "tr_name": "Yenidünya – Leaf_spot",
+   "tr_name": "Yenidünya – yaprak lekesi",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -522,7 +522,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "persimmons Brown_spot": {
-   "tr_name": "Hurma – Brown_spot",
+   "tr_name": "Hurma – kahverengi leke",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -533,7 +533,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "tomato Fusarium Wilt": {
-   "tr_name": "Domates – Fusarium Wilt",
+   "tr_name": "Domates – fusarium solgunluğu",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -544,7 +544,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "tomato spider mites": {
-   "tr_name": "Domates – spider mites",
+   "tr_name": "Domates – kırmızı örümcek",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -555,7 +555,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "tomato verticillium wilt": {
-   "tr_name": "Domates – verticillium wilt",
+   "tr_name": "Domates – verticillium solgunluğu",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -566,7 +566,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "tomato_bacterial_spot": {
-   "tr_name": "Domates – bacterial_spot",
+   "tr_name": "Domates – bakteriyel leke",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -577,7 +577,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "tomato_early_blight": {
-   "tr_name": "Domates – early_blight",
+   "tr_name": "Domates – erken yanıklık",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -588,7 +588,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "tomato_healthy_leaf": {
-   "tr_name": "Domates – healthy_leaf",
+   "tr_name": "Sağlıklı domates yaprağı",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -599,7 +599,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "tomato_late_blight": {
-   "tr_name": "Domates – late_blight",
+   "tr_name": "Domates – geç yanıklık (mildiyö)",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -610,7 +610,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "tomato_leaf_curl": {
-   "tr_name": "Domates – leaf_curl",
+   "tr_name": "Domates – yaprak kıvırcıklığı",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -621,7 +621,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "tomato_leaf_miner": {
-   "tr_name": "Domates – leaf_miner",
+   "tr_name": "Domates – yaprak galeri sineği",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -632,7 +632,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "tomato_leaf_mold": {
-   "tr_name": "Domates – leaf_mold",
+   "tr_name": "Domates – yaprak küfü",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
@@ -643,7 +643,7 @@
    "dogrulama": "doğrulanmadı"
   },
   "tomato_septoria_leaf": {
-   "tr_name": "Domates – septoria_leaf",
+   "tr_name": "Domates – septorya yaprak lekesi",
    "description": "Bilgi henüz doğrulanmadı.",
    "symptoms": [],
    "treatment": [
